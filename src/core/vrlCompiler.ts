@@ -137,7 +137,7 @@ export function compileFixedVrl(baseVrl = DEFAULT_BETTERSTACK_VRL, options?: Scr
     '  __bs_hit = false',
     '  for_each(__bs_segs) -> |_i, seg| {',
     '    if !includes(__bs_safe, seg) {',
-    '      __bs_norm = downcase(replace(seg, r\'([a-z0-9])([A-Z])\', "${1}_${2}"))',
+    '      __bs_norm = downcase(replace(seg, r\'([a-z0-9])([A-Z])\', "$1_$2"))',
     '      if match(__bs_norm, __bs_key_re) {',
     '        __bs_hit = true',
     '      } else if match(__bs_norm, __bs_tok_re) && !match(__bs_norm, __bs_tok_safe_re) && !is_integer(val) && !is_float(val) {',
@@ -145,7 +145,11 @@ export function compileFixedVrl(baseVrl = DEFAULT_BETTERSTACK_VRL, options?: Scr
     '      }',
     '    }',
     '  }',
-    '  __bs_out = set!(__bs_out, [flat_key], if __bs_hit { "[Filtered]" } else { val })',
+    '  if __bs_hit {',
+    '    __bs_out = set!(__bs_out, [flat_key], "[Filtered]")',
+    '  } else {',
+    '    __bs_out = set!(__bs_out, [flat_key], val)',
+    '  }',
     '}',
     '. = unflatten(__bs_out, __bs_sep)',
     '',
@@ -155,19 +159,25 @@ export function compileFixedVrl(baseVrl = DEFAULT_BETTERSTACK_VRL, options?: Scr
     '    if is_object(exc) && is_object(exc.stacktrace) && is_array(exc.stacktrace.frames) {',
     '      exc.stacktrace.frames = map_values(array!(exc.stacktrace.frames)) -> |frame| {',
     '        if is_object(frame) && is_object(frame.vars) {',
-    '          __bs_vf = flatten(frame.vars, __bs_sep)',
+    '          __bs_vf = flatten(object!(frame.vars), __bs_sep)',
     '          __bs_vo = {}',
     '          for_each(__bs_vf) -> |vk, vv| {',
     '            __bs_vhit = false',
     '            for_each(split(vk, __bs_sep)) -> |_vi, vseg| {',
     '              if !includes(__bs_safe, vseg) {',
-    '                __bs_vn = downcase(replace(vseg, r\'([a-z0-9])([A-Z])\', "${1}_${2}"))',
-    '                if match(__bs_vn, __bs_key_re) || (match(__bs_vn, __bs_tok_re) && !match(__bs_vn, __bs_tok_safe_re) && !is_integer(vv) && !is_float(vv)) {',
+    '                __bs_vn = downcase(replace(vseg, r\'([a-z0-9])([A-Z])\', "$1_$2"))',
+    '                if match(__bs_vn, __bs_key_re) {',
+    '                  __bs_vhit = true',
+    '                } else if match(__bs_vn, __bs_tok_re) && !match(__bs_vn, __bs_tok_safe_re) && !is_integer(vv) && !is_float(vv) {',
     '                  __bs_vhit = true',
     '                }',
     '              }',
     '            }',
-    '            __bs_vo = set!(__bs_vo, [vk], if __bs_vhit { "[Filtered]" } else { vv })',
+    '            if __bs_vhit {',
+    '              __bs_vo = set!(__bs_vo, [vk], "[Filtered]")',
+    '            } else {',
+    '              __bs_vo = set!(__bs_vo, [vk], vv)',
+    '            }',
     '          }',
     '          frame.vars = unflatten(__bs_vo, __bs_sep)',
     '        }',
@@ -223,6 +233,19 @@ export function compileFixedVrl(baseVrl = DEFAULT_BETTERSTACK_VRL, options?: Scr
     lines.push(`if __bs_kept_${idx} != null { ${p} = __bs_kept_${idx} }`)
   })
 
+  // Append original Better Stack grouping body before drop filters (matches scrub_errors_fixed.py)
+  let body = baseVrl.trim()
+  if (body === '.' || body.endsWith('\n.')) {
+    body = body.slice(0, -1).trimEnd()
+  }
+  if (body) {
+    lines.push('')
+    lines.push('# Pass 4: Original Better Stack exception grouping transformation')
+    for (const bodyLine of body.split(/\r?\n/)) {
+      lines.push(bodyLine)
+    }
+  }
+
   if (opts.drops.length > 0) {
     const globs = opts.drops
       .filter((d) => d.trim().length > 0)
@@ -230,7 +253,7 @@ export function compileFixedVrl(baseVrl = DEFAULT_BETTERSTACK_VRL, options?: Scr
     if (globs.length > 0) {
       const dropLit = vrlRegexLiteral(`(?is)^(?:${globs.join('|')})$`)
       lines.push('')
-      lines.push('# Pass 4: Sentry filters:error_messages drop rules')
+      lines.push('# Pass 5: Sentry filters:error_messages drop rules')
       lines.push('__bs_dropped = false')
       lines.push('for_each(array(.exception.values) ?? []) -> |_index, item| {')
       lines.push('  __bs_msg = string(item.value) ?? ""')
@@ -239,21 +262,6 @@ export function compileFixedVrl(baseVrl = DEFAULT_BETTERSTACK_VRL, options?: Scr
       lines.push('}')
       lines.push('if __bs_dropped { . = null }')
     }
-  }
-
-  // Append original Better Stack grouping body (strip trailing standalone `.`)
-  let body = baseVrl.trim()
-  if (body === '.' || body.endsWith('\n.')) {
-    body = body.slice(0, -1).trimEnd()
-  }
-  if (body) {
-    lines.push('')
-    lines.push('# Pass 5: Original Better Stack exception grouping transformation')
-    lines.push('if . != null {')
-    for (const bodyLine of body.split(/\r?\n/)) {
-      lines.push(bodyLine.length > 0 ? `  ${bodyLine}` : '')
-    }
-    lines.push('}')
   }
 
   lines.push('.')
@@ -284,11 +292,11 @@ export function buildCliCommand(options?: ScrubOptions, applicationId = '3014801
   const flagStr = flags.length > 0 ? ' ' + flags.join(' ') : ''
   return [
     `# 1. Fetch current VRL, compile hardened scrubbing policy, and verify output`,
-    `betterstack application get ${applicationId} --field custom_vrl_transformation \\`,
+    `betterstack application get ${applicationId} --json | jq -r '.data.attributes.vrl_transformation_exceptions' \\`,
     `  | python3 python/scrub_errors_fixed.py${flagStr} > scrubbed.vrl`,
     ``,
     `# 2. Push compiled VRL to Better Stack Error Tracking`,
-    `betterstack application update ${applicationId} --custom-vrl-transformation "$(cat scrubbed.vrl)"`,
+    `betterstack application update ${applicationId} --vrl-transformation-exceptions "$(cat scrubbed.vrl)"`,
   ].join('\n')
 }
 
