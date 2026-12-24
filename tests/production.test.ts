@@ -11,12 +11,12 @@ const lists = json<Record<string, Listed[]>>('data/production/error-lists.json')
 describe('the engine on the page gives what Better Stack stored', () => {
   for (const name of events) {
     it(`${name} with today's script`, () => {
-      const result = withoutGroup(today.run(json(`data/stored/${name}.json`)).event)
+      const result = withoutGroup(today.run(json(`data/stored/${name}.json`)))
       expect(result.event).toEqual(json(`data/production/today/${name}.json`))
       expect(lists.today.map((row) => row.group)).toContain(result.group)
     })
     it(`${name} with the patch`, () => {
-      const result = withoutGroup(patched.run(json(`data/stored/${name}.json`)).event)
+      const result = withoutGroup(patched.run(json(`data/stored/${name}.json`)))
       expect(result.event).toEqual(json(`data/production/patched/${name}.json`))
       expect(lists.patched.map((row) => row.group)).toContain(result.group)
     })

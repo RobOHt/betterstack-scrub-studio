@@ -37,7 +37,7 @@ onMounted(async () => {
         through Sentry's own scrubber and through the script to see where they disagree.
       </p>
       <p class="mt-3 text-lg">
-        The passwords, tokens and headers in them come out the same. The script also rewrites error names and messages, which Sentry never touches, and
+        The passwords, tokens and headers in them come out the same. The script also rewrites error names and messages, which Sentry leaves alone, and
         it lets one time codes through. A <a href="#patch">small patch</a> fixes both and lets go of nothing the script hides today.
       </p>
     </header>
@@ -45,6 +45,7 @@ onMounted(async () => {
     <figure class="mt-10">
       <div class="grid gap-4 sm:grid-cols-2">
         <div>
+          <p class="mb-2 font-medium">After following the guide</p>
           <img
             :src="`${base}list-today.png`"
             width="440"
@@ -52,9 +53,9 @@ onMounted(async () => {
             class="w-full rounded-md border border-line"
             alt="Better Stack's error list after the migration guide. One error is named O[Filtered], another says 401 Un[Filtered] server could not verify, another says Un[Filtered] expired."
           />
-          <p class="mt-2 text-sm">After following the guide</p>
         </div>
         <div>
+          <p class="mb-2 font-medium">With the patch</p>
           <img
             :src="`${base}list-patched.png`"
             width="440"
@@ -62,7 +63,6 @@ onMounted(async () => {
             class="w-full rounded-md border border-line"
             alt="The same errors with the patched script. They are named OAuth2::Error, 401 Unauthorized and Unauthorized: session expired."
           />
-          <p class="mt-2 text-sm">With the patch</p>
         </div>
       </div>
       <figcaption class="mt-3 max-w-2xl text-sm text-dim">

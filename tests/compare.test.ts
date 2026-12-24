@@ -4,7 +4,7 @@ import { events, json, patched, today } from './helpers.ts'
 
 function rows(name: string) {
   const stored = json(`data/stored/${name}.json`)
-  return compare(stored, today.run(stored).event, patched.run(stored).event, json<Sentry>(`data/sentry/${name}.json`))
+  return compare(stored, today.run(stored), patched.run(stored), json<Sentry>(`data/sentry/${name}.json`))
 }
 const row = (name: string, label: string) => rows(name).find((r) => r.label === label)!
 
@@ -46,7 +46,7 @@ describe('values Sentry hides', () => {
   it('leaves none of the secrets I sent in the request or the local variables', () => {
     const SECRETS = ['hunter2', '123456', '998877', 'not.a.jwt', 'abcdefgh12345678']
     for (const name of events) {
-      const { event } = patched.run(json(`data/stored/${name}.json`))
+      const event = patched.run(json(`data/stored/${name}.json`))
       for (const [path, value] of leaves(event)) {
         if (path[0] !== 'request' && !path.includes('vars')) continue
         for (const secret of SECRETS) expect(String(value), `${name} ${path.join('.')}`).not.toContain(secret)

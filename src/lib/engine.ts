@@ -1,12 +1,8 @@
 // Runs Better Stack's own VRL engine (github.com/BetterStackHQ/vrl), compiled to WebAssembly from ../../engine.
 
 export type Json = null | boolean | number | string | Json[] | { [key: string]: Json }
-export interface Run {
-  event: Json
-  ms: number
-}
 export interface Program {
-  run(event: Json): Run
+  run(event: Json): Json
 }
 export interface Engine {
   compile(source: string): Program
@@ -53,12 +49,9 @@ export async function createEngine(wasm: BufferSource | WebAssembly.Module): Pro
       const id = compiled.id
       return {
         run(event) {
-          const text = JSON.stringify(event)
-          const start = performance.now()
-          const result = call((pointer, size) => run(id, pointer, size), text)
-          const ms = performance.now() - start
+          const result = call((pointer, size) => run(id, pointer, size), JSON.stringify(event))
           if ('error' in result) throw new Error(String(result.error))
-          return { event: result.event, ms }
+          return result.event
         },
       }
     },

@@ -9,7 +9,6 @@ const props = defineProps<{ programs: { today: Program; patched: Program } | nul
 
 const picked = ref(samples[0].id)
 const rows = shallowRef<Row[]>([])
-const cost = ref<{ today: number; patched: number } | null>(null)
 const failed = ref('')
 
 const group = (name: Row['group']) => computed(() => rows.value.filter((row) => row.group === name))
@@ -18,8 +17,6 @@ const secrets = group('secrets')
 const open = group('open')
 const count = (list: Row[], tag: boolean) => list.filter((row) => row.label.startsWith('Tag ') === tag).reduce((sum, row) => sum + row.count, 0)
 
-const middle = (list: number[]) => [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)]
-
 watch(
   [picked, () => props.programs],
   async ([id, programs]) => {
@@ -27,11 +24,7 @@ watch(
     try {
       const { stored, sentry } = await load(id)
       if (id !== picked.value) return
-      const today = programs.today.run(stored)
-      const patched = programs.patched.run(stored)
-      rows.value = compare(stored, today.event, patched.event, sentry)
-      const time = (program: Program) => middle(Array.from({ length: 9 }, () => program.run(stored).ms))
-      cost.value = { today: time(programs.today), patched: time(programs.patched) }
+      rows.value = compare(stored, programs.today.run(stored), programs.patched.run(stored), sentry)
       failed.value = ''
     } catch (error) {
       failed.value = error instanceof Error ? error.message : String(error)
@@ -91,9 +84,6 @@ const summary = computed(() => {
         <summary class="cursor-pointer py-2">The patch leaves {{ summary }} as today's script has them, although Sentry keeps them. A secret can sit in either.</summary>
         <ResultTable class="mt-2" :rows="open" sentry />
       </details>
-      <p v-if="cost" class="mt-4 text-sm text-dim">
-        In this browser, today's script needs {{ cost.today.toFixed(1) }} ms for this error and the patched one {{ cost.patched.toFixed(1) }} ms.
-      </p>
     </template>
   </section>
 </template>

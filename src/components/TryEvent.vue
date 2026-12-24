@@ -28,7 +28,7 @@ const result = computed<{ rows: Row[]; problem: string }>(() => {
   if (!event || typeof event !== 'object' || Array.isArray(event)) return { rows: [], problem: 'An event is a JSON object, with braces around it.' }
   if (!props.programs) return { rows: [], problem: 'Loading the VRL engine.' }
   try {
-    return { rows: compare(event, props.programs.today.run(event).event, props.programs.patched.run(event).event), problem: '' }
+    return { rows: compare(event, props.programs.today.run(event), props.programs.patched.run(event)), problem: '' }
   } catch (error) {
     return { rows: [], problem: `The engine stopped with this message. ${error instanceof Error ? error.message : String(error)}` }
   }

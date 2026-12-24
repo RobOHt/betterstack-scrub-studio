@@ -10,7 +10,7 @@ Better Stack's [guide for moving off Sentry](https://betterstack.sh/releases/lat
 
 The passwords, tokens and headers in these errors come out the same in both. Two things don't.
 
-1. **The script rewrites names and messages that Sentry never touches.** It looks for `auth` and `token` inside words and treats the `::` of a class name as a colon. So `OAuth2::Error` is stored as `O[Filtered]`, `Unauthorized: session expired` as `Un[Filtered] expired`, and `VerifyCsrfToken::handle`, which is in the stack trace of every page in a new Laravel 12 app, as `Verify[Filtered]`. The package list loses the versions of `google-auth`, `jsonwebtoken`, `tiktoken` and others. This happens before anything is stored, so it can't be undone later, and an error whose name changes also lands in a different group.
+1. **The script rewrites error names and messages, which Sentry leaves alone.** It looks for `auth` and `token` inside words and treats the `::` of a class name as a colon. So `OAuth2::Error` is stored as `O[Filtered]`, `Unauthorized: session expired` as `Un[Filtered] expired`, and `VerifyCsrfToken::handle`, which is in the stack trace of every page in a new Laravel 12 app, as `Verify[Filtered]`. The package list loses the versions of `google-auth`, `jsonwebtoken`, `tiktoken` and others. This happens before anything is stored, so it can't be undone later, and an error whose name changes also lands in a different group.
 2. **It lets one time codes through.** Sentry hides `otp` and `two_factor` by default.
 
 ## The patch

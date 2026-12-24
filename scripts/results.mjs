@@ -13,7 +13,7 @@ const programs = { today: engine.compile(read('programs/today.vrl').toString()),
 /** Runs many strings through one field, a few hundred per event. */
 function each(program, texts, wrap, unwrap, size = 400) {
   const out = []
-  for (let i = 0; i < texts.length; i += size) out.push(...unwrap(program.run(wrap(texts.slice(i, i + size))).event))
+  for (let i = 0; i < texts.length; i += size) out.push(...unwrap(program.run(wrap(texts.slice(i, i + size)))))
   return out
 }
 const extra = [(texts) => ({ extra: Object.fromEntries(texts.map((t, i) => [`v${i}`, t])) }), (event) => Object.values(event.extra)]
