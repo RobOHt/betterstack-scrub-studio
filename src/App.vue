@@ -14,6 +14,43 @@ const failed = ref('')
 const base = import.meta.env.BASE_URL
 const number = (value: number) => value.toLocaleString('en-CA')
 
+const { names, blind, spellings } = results
+const checks = [
+  {
+    test: `Method names rewritten, out of ${number(names.laravel12.total)} in a new Laravel 12 app and its packages`,
+    sentry: sentry.names.laravel12,
+    today: names.laravel12.today,
+    patched: names.laravel12.patched,
+    bad: true,
+  },
+  {
+    test: `Module names rewritten, out of ${number(names.ruby.total)} loaded with the oauth2, jwt, faraday, rack and sentry-ruby gems`,
+    sentry: sentry.names.ruby,
+    today: names.ruby.today,
+    patched: names.ruby.patched,
+    bad: true,
+  },
+  {
+    test: `Secrets hidden, out of ${number(spellings.strings)} strings that spell ${number(spellings.names)} secret names in every common style`,
+    sentry: 'not run',
+    today: number(spellings.today),
+    patched: `${number(spellings.patched)}, the same ones`,
+  },
+  {
+    test: `Secrets hidden in ${blind.secrets} strings from an AI agent that never saw the rules`,
+    sentry: sentry.hidden,
+    today: blind.today.hidden,
+    patched: blind.patched.hidden,
+  },
+  { test: `Harmless strings left alone, out of ${blind.harmless} from the same agent`, sentry: sentry.intact, today: blind.today.intact, patched: blind.patched.intact },
+  {
+    test: 'Time per error on an M6 Mac mini, native engine, for the large Laravel error and the small Flask one',
+    sentry: 'not run',
+    today: '0.88 and 0.14 ms',
+    patched: '0.89 and 0.14 ms',
+  },
+]
+
 onMounted(async () => {
   try {
     const response = await fetch(`${base}engine.wasm`)
@@ -79,55 +116,21 @@ onMounted(async () => {
 
     <section class="mt-16" aria-labelledby="numbers-title">
       <h2 id="numbers-title">What I checked</h2>
-      <div class="mt-4 overflow-x-auto">
-        <table class="w-full min-w-[34rem] text-left text-sm">
-          <thead class="border-b border-line text-dim">
-            <tr>
-              <th class="py-2 pr-4 font-normal">Test</th>
-              <th class="py-2 pr-4 font-normal">Sentry</th>
-              <th class="py-2 pr-4 font-normal">Today</th>
-              <th class="py-2 font-normal">Patched</th>
-            </tr>
-          </thead>
-          <tbody class="align-top">
-            <tr class="border-b border-line">
-              <td class="py-3 pr-4">Method names rewritten, out of {{ number(results.names.laravel12.total) }} in a new Laravel 12 app and its packages</td>
-              <td class="py-3 pr-4">{{ sentry.names.laravel12 }}</td>
-              <td class="py-3 pr-4 text-bad">{{ results.names.laravel12.today }}</td>
-              <td class="py-3">{{ results.names.laravel12.patched }}</td>
-            </tr>
-            <tr class="border-b border-line">
-              <td class="py-3 pr-4">Module names rewritten, out of {{ number(results.names.ruby.total) }} loaded with the oauth2, jwt, faraday, rack and sentry-ruby gems</td>
-              <td class="py-3 pr-4">{{ sentry.names.ruby }}</td>
-              <td class="py-3 pr-4 text-bad">{{ results.names.ruby.today }}</td>
-              <td class="py-3">{{ results.names.ruby.patched }}</td>
-            </tr>
-            <tr class="border-b border-line">
-              <td class="py-3 pr-4">Secrets hidden, out of {{ number(results.spellings.strings) }} strings that spell {{ number(results.spellings.names) }} secret names in every common style</td>
-              <td class="py-3 pr-4 text-dim">not run</td>
-              <td class="py-3 pr-4">{{ number(results.spellings.today) }}</td>
-              <td class="py-3">{{ number(results.spellings.patched) }}, the same ones</td>
-            </tr>
-            <tr class="border-b border-line">
-              <td class="py-3 pr-4">Secrets hidden in {{ results.blind.secrets }} strings from an AI agent that never saw the rules</td>
-              <td class="py-3 pr-4">{{ sentry.hidden }}</td>
-              <td class="py-3 pr-4">{{ results.blind.today.hidden }}</td>
-              <td class="py-3">{{ results.blind.patched.hidden }}</td>
-            </tr>
-            <tr class="border-b border-line">
-              <td class="py-3 pr-4">Harmless strings left alone, out of {{ results.blind.harmless }} from the same agent</td>
-              <td class="py-3 pr-4">{{ sentry.intact }}</td>
-              <td class="py-3 pr-4">{{ results.blind.today.intact }}</td>
-              <td class="py-3">{{ results.blind.patched.intact }}</td>
-            </tr>
-            <tr class="border-b border-line">
-              <td class="py-3 pr-4">Time per error on an M6 Mac mini, native engine, for the large Laravel error and the small Flask one</td>
-              <td class="py-3 pr-4 text-dim">not run</td>
-              <td class="py-3 pr-4">0.88 and 0.14 ms</td>
-              <td class="py-3">0.89 and 0.14 ms</td>
-            </tr>
-          </tbody>
-        </table>
+      <div role="table" aria-labelledby="numbers-title" class="mt-4 border-t border-line text-sm">
+        <div role="row" class="hidden gap-4 border-b border-line py-2 text-dim md:grid md:grid-cols-[1fr_5rem_9rem_12rem]">
+          <span v-for="name in ['Test', 'Sentry', 'Today', 'Patched']" :key="name" role="columnheader">{{ name }}</span>
+        </div>
+        <div
+          v-for="check in checks"
+          :key="check.test"
+          role="row"
+          class="grid grid-cols-3 gap-x-4 border-b border-line py-3 md:grid-cols-[1fr_5rem_9rem_12rem]"
+        >
+          <span role="cell" class="col-span-3 mb-2 md:col-span-1 md:mb-0">{{ check.test }}</span>
+          <span role="cell" :class="check.sentry === 'not run' ? 'text-dim' : ''"><span class="block text-xs text-dim md:hidden">Sentry</span>{{ check.sentry }}</span>
+          <span role="cell" :class="check.bad ? 'font-medium text-bad' : ''"><span class="block text-xs text-dim md:hidden">Today</span>{{ check.today }}</span>
+          <span role="cell"><span class="block text-xs text-dim md:hidden">Patched</span>{{ check.patched }}</span>
+        </div>
       </div>
       <p class="mt-4 max-w-2xl">
         All seven errors also went through production, and every value Better Stack stored for them is the value this page computes. For the two rows about
