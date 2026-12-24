@@ -1,0 +1,38 @@
+{
+ "names": {
+  "laravel12": {
+   "total": 38482,
+   "today": 377,
+   "patched": 0
+  },
+  "laravel13": {
+   "total": 41088,
+   "today": 420,
+   "patched": 0
+  },
+  "ruby": {
+   "total": 1109,
+   "today": 28,
+   "patched": 0
+  }
+ },
+ "blind": {
+  "today": {
+   "hidden": 56,
+   "intact": 59
+  },
+  "patched": {
+   "hidden": 56,
+   "intact": 66
+  },
+  "secrets": 80,
+  "harmless": 80
+ },
+ "spellings": {
+  "names": 3844,
+  "strings": 46128,
+  "today": 40700,
+  "patched": 40700,
+  "lost": 0
+ }
+}

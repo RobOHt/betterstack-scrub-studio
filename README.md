@@ -1,61 +1,68 @@
-# Better Stack Scrub Studio
+# scrub-errors.py, checked against Sentry
 
-**Live workbench:** https://roboht.github.io/betterstack-scrub-studio/
+**Live page:** https://roboht.github.io/betterstack-scrub-studio/
 
-Built after hands-on testing of **Better Stack Error Tracking** (`errors.betterstack.com`), the **Better Stack MCP server** (`v3.1.29`), and Better Stack's official Sentry-migration scrubber (`scrub-errors-cc2c08f7474a.py`).
+Better Stack's [guide for moving off Sentry](https://betterstack.sh/releases/latest/agent-setup/from-error-tracking.md) runs `scrub-errors.py` so that whatever Sentry was hiding stays hidden. I made small Ruby, Python, Node and Laravel apps fail, sent the same errors through Sentry's own scrubber and through the script, and wrote a small patch for the places where they disagree.
 
-![Better Stack Scrub Studio — Simulator & Diff](docs/uat/uat-01-simulator-desktop.png)
+![Better Stack's own error list after following the guide. The first error is named O[Filtered].](docs/production/error-list-today.png)
 
-## Why I Built This
+## What I found
 
-When a team moves from Sentry to Better Stack Error Tracking by changing its DSN, Sentry's default server-side data scrubbing does not run automatically in Better Stack. Testing a fresh Python Error Tracking app (`3014801`) with a standard Sentry checkout envelope showed all 7 test secrets (`password`, `card_number`, `ssn`, `Authorization: Bearer JWT`, `Cookie: session_id=...`, URL `?api_key=...`, `extra.stripe_secret`) stored raw in ClickHouse, displayed in the Request tab, and forwarded into the auto-generated AI prompt and AI explanation panels.
+The passwords, tokens and headers in these errors come out the same in both. Two things don't.
 
-Inspecting Better Stack's official migration script (`https://betterstack.sh/releases/latest/agent-setup/scrub-errors-cc2c08f7474a.py`, linked from `agent-setup/from-error-tracking.md`) revealed four concrete issues in the VRL it generates:
+1. **The script rewrites names and messages that Sentry never touches.** It looks for `auth` and `token` inside words and treats the `::` of a class name as a colon. So `OAuth2::Error` is stored as `O[Filtered]`, `Unauthorized: session expired` as `Un[Filtered] expired`, and `VerifyCsrfToken::handle`, which is in the stack trace of every page in a new Laravel 12 app, as `Verify[Filtered]`. The package list loses the versions of `google-auth`, `jsonwebtoken`, `tiktoken` and others. This happens before anything is stored, so it can't be undone later, and an error whose name changes also lands in a different group.
+2. **It lets one time codes through.** Sentry hides `otp` and `two_factor` by default.
 
-1. **Unbounded substring matching clobbers benign telemetry:** `auth` and `token` match as substrings, turning `tags.author`, `tags.authenticated`, `tags.oauth_provider`, `tags.tokenizer`, and `tags.token_type` into `[Filtered]` and corrupting message-based `._pattern` hashes when error messages contain words like `author:`.
-2. **Misses `session_id` cookies and modern SaaS/AI keys:** `Cookie: session_id=...` slips past the cookie regex, and Stripe (`sk_live_`/`rk_live_`), AWS (`AKIA`/`ASIA`), GitHub (`ghp_`/`github_pat_`), Anthropic (`sk-ant-`), OpenAI (`sk-proj-`), and Slack (`xox[baprs]-`) credentials are not detected.
-3. **6-level JSON-regex ceiling and event-loss fallback:** Running 6-deep nested regexes over `encode_json(.)` silently misses secrets nested deeper than 6 levels (such as Sentry stack frame locals or GraphQL/Redux state), skips booleans, and falls back to `{"scrubbing_failed": true}` if JSON parsing fails.
-4. **No visual dry-run, Sentry policy importer, or `._pattern` stability check** inside `Group & transform` before deploying a VRL edit.
+## The patch
 
-## What Is Included
+[`python/scrub-errors.diff`](python/scrub-errors.diff) removes six lines and adds nine. [`python/scrub_errors_patched.py`](python/scrub_errors_patched.py) is the whole script with the patch, used in the same way with the same options.
 
-- **Drop-in fixed `python/scrub_errors_fixed.py`** (plus unified diff at [`python/scrub-errors.diff`](python/scrub-errors.diff)): CLI-compatible with `scrub-errors-cc2c08f7474a.py` (`--field`, `--safe-field`, `--pattern`, `--ip-addresses`, `--drop`) plus `--emails` and `--sentry-project-json <file>`. Emits structural arbitrary-depth VRL (`flatten`/`unflatten` with `"__BS_SEP__"`, camelCase-to-snake segment normalization, explicit `exception.values[*].stacktrace.frames[*].vars` scrubbing, 16+ value-level `redact` detectors, trace `KEEP` restoration).
-- **Interactive Vue 3 + TypeScript + Tailwind CSS v4 Workbench** (matching Better Stack's frontend stack, with zero `v-html` anywhere for XSS safety):
-  - **Diff & Simulator:** 3-way side-by-side comparison (**Better Stack Default** vs **Official `scrub-errors.py`** vs **Fixed VRL**), 6 presets, editable Sentry JSON, `._pattern` SHA-256 stability check, and before/after **AI Prompt Preview**.
-  - **Sentry Importer & VRL Compiler:** Paste a Sentry Project API export (`GET /api/0/projects/<org>/<project>/`) to compile production-ready VRL and a `betterstack application update` CLI command.
-  - **Live Proof & Diff:** Before/after live screenshots and 18/18 ClickHouse verification matrix captured directly against Better Stack production app `3014801`.
-  - **50-Case Eval & Parity Suite:** Runs all 50 deterministic verification cases in the browser and checks byte-for-byte canonical SHA-256 parity with Python.
+- In text, `auth` no longer counts when it is part of a word such as Unauthorized, authenticated or author.
+- In text, the `::` of a class name no longer counts as a colon between a name and its value.
+- The list of installed packages keeps its version numbers.
+- `otp` and `two_factor` are hidden.
 
-## Live Better Stack Production Verification
+## How it was tested
 
-The compiled VRL from `python/scrub_errors_fixed.py` was compiled live by Better Stack's Rust VRL engine (`PATCH /api/v4/applications/3014801` -> `HTTP 200 OK`), followed by live Sentry envelope ingestion and ClickHouse query verification (`POST /api/v3/query`):
+| Test | Sentry | Today | Patched |
+|---|---|---|---|
+| Method names rewritten, out of 38,482 in a new Laravel 12 app and its packages | 0 | 377 | 0 |
+| Module names rewritten, out of 1,109 loaded with the oauth2, jwt, faraday, rack and sentry-ruby gems | 0 | 28 | 0 |
+| Secrets hidden, out of 46,128 strings that spell 3,844 secret names in every common style | not run | 40,700 | the same 40,700 |
+| Secrets hidden in 80 strings from an AI agent that never saw the rules | 70 | 56 | 56 |
+| Harmless strings left alone, out of 80 from the same agent | 17 | 59 | 66 |
+| Time for the large Laravel error, native engine on an M6 Mac mini | not run | 0.88 ms | 0.89 ms |
 
-| Before (Default Better Stack VRL — 7/7 secrets stored raw) | After (Fixed VRL live on app `3014801` — 18/18 ClickHouse checks passed) |
-|---|---|
-| ![Before: raw secrets in Better Stack UI](docs/evidence/before-leaked-pii.png) | ![After: scrubbed secrets and preserved author/User-Agent in Better Stack UI](docs/evidence/after-fixed-vrl.png) |
+- **Events from the real SDKs.** Seven errors from small test apps, captured as `sentry-ruby`, `sentry-sdk`, `@sentry/node` and `sentry-laravel` sent them. Some are raised by libraries (oauth2, Flask, jsonwebtoken) and some by the apps. Only my folder names, host name and device details were replaced, see [`capture/clean.py`](capture/clean.py).
+- **Real Sentry.** [`python/sentry_results.py`](python/sentry_results.py) uses [`sentry-relay`](https://pypi.org/project/sentry-relay/), the scrubber Sentry publishes, with the settings of a new project.
+- **Real VRL.** The page runs [Better Stack's VRL fork](https://github.com/BetterStackHQ/vrl) compiled to WebAssembly, see [`engine`](engine).
+- **Production.** I sent the same seven errors to three apps in my own Better Stack account, one with no scrubbing, one set up by the guide and one with the patch. The tests check that every stored value and every group ID is what the engine on the page gives.
 
-## Testing & Verification
-
-| Suite | Command | Result |
-|---|---|---|
-| Python CLI, diff & 50-case simulator | `pytest -v` | **64 passed, 0 failed** (Fixed **50/50**, Official **10/50**) |
-| TypeScript typecheck | `npm run typecheck` | **0 errors** |
-| Vitest unit, XSS safety & Python SHA-256 parity | `npm test` | **16/16 passed** (**50/50** byte-for-byte SHA-256 parity with Python, zero `v-html`) |
-| Production bundle | `npm run build` | Clean Vite build (`dist/`) |
-| Live Better Stack VRL compiler + ingestion | `PATCH /api/v4/applications/3014801` + `POST /api/v3/query` | `HTTP 200`, **18/18** live assertions passed |
-| Live GitHub Pages browser UAT | T3 Chromium across desktop (`1440px`) and mobile (`390px`) | All 4 tabs verified (`docs/uat/`) |
-
-## Running Locally
+I scored the agent's strings after each change to the patch. The number of secrets hidden never moved. The number of harmless strings left alone was 67 at first and went to 66 when I made the rule for colons stricter about secrets.
 
 ```bash
-# Python drop-in VRL generator & parity suite
-pip install pytest
-pytest -v
-python python/scrub_errors_fixed.py --ip-addresses --emails < fixtures/default-exceptions.vrl
-
-# Vue 3 + TypeScript + Tailwind workbench
 npm install
-npm run typecheck
-npm test
+npm test                                  # engine against production, options, page
+python3 -m unittest discover tests        # scripts, programs and patch fit together
+pip install sentry-relay==0.10.4
+python3 python/sentry_results.py --check  # Sentry's side
 npm run dev
 ```
+
+## What the patch doesn't fix
+
+- Names with a single colon still lose their end, such as the module `jsonwebtoken:verify` in Node and the selector `signInWithEmail:password:completion:` on iOS.
+- A logged line such as `InvalidTokenError: Signature has expired` still loses its start.
+- Sentry leaves tags and source code alone and the script doesn't. That looks like a choice, so I kept it.
+- In request bodies and local variables, Sentry blanks a whole string as soon as it sees a word such as password. The script only cuts out the value, so it hides fewer secrets there and ruins far less text.
+
+## What the first version got wrong
+
+I published a different version of this page and patch on December 22, 2026, and I never compared it with Sentry. These claims were wrong.
+
+- It called `session_id` cookies and Stripe keys a miss. Sentry's defaults let both through as well.
+- It called `author` a false alarm everywhere. Sentry hides it in request bodies and local variables too.
+- It said secrets more than six levels deep get through. A `password` field is hidden at any depth.
+- It ran an imitation of VRL that I had written in TypeScript, and its 421 line rewrite of the script was 5 to 11 times slower.
+
+`fixtures/scrub-errors-cc2c08f7474a.py` and the programs built from it belong to Better Stack and are here so the tests can run. The engine keeps VRL's MPL 2.0 license. I don't work at Better Stack or Sentry.

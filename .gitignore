@@ -1,6 +1,6 @@
 node_modules/
 dist/
-.pytest_cache/
+engine/target/
 __pycache__/
 *.pyc
 .DS_Store

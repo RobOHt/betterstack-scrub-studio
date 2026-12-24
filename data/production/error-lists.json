@@ -1,0 +1,98 @@
+{
+ "untouched": [
+  {
+   "group": "030176b0c261a7ec8bd9a680",
+   "type": "OAuth2::Error",
+   "message": "invalid_client: Client authentication failed (OAuth2::Error) {\"error\":\"invalid_client\",\"error_description\":\"Client authentication failed\"}"
+  },
+  {
+   "group": "6add3b05ebbc8e682d74e2d3",
+   "type": "DivisionByZeroError",
+   "message": "Division by zero"
+  },
+  {
+   "group": "9ef1c03ec3d7e94f62030bc9",
+   "type": "ValueError",
+   "message": "One time code did not match"
+  },
+  {
+   "group": "607c2b7512bcfa3a7c6b0f74",
+   "type": "Unauthorized",
+   "message": "401 Unauthorized: The server could not verify that you are authorized to access the URL requested. You either supplied the wrong credentials (e.g. a bad password), or your browser doesn't understand how to supply the credentials required."
+  },
+  {
+   "group": "7582ed4fded1750d96c3ae30",
+   "type": "JsonWebTokenError",
+   "message": "invalid token"
+  },
+  {
+   "group": "42b55731fff2ddb502f8f739",
+   "type": "Error",
+   "message": "Unauthorized: session expired"
+  }
+ ],
+ "today": [
+  {
+   "group": "f9f07321728cf0f9ab3013dc",
+   "type": "O[Filtered]",
+   "message": "invalid_client: Client authentication failed (O[Filtered] {\"error\":\"invalid_client\",\"error_description\":\"Client authentication failed\"}"
+  },
+  {
+   "group": "6add3b05ebbc8e682d74e2d3",
+   "type": "DivisionByZeroError",
+   "message": "Division by zero"
+  },
+  {
+   "group": "9ef1c03ec3d7e94f62030bc9",
+   "type": "ValueError",
+   "message": "One time code did not match"
+  },
+  {
+   "group": "607c2b7512bcfa3a7c6b0f74",
+   "type": "Unauthorized",
+   "message": "401 Un[Filtered] server could not verify that you are authorized to access the URL requested. You either supplied the wrong credentials (e.g. a bad password), or your browser doesn't understand how to supply the credentials required."
+  },
+  {
+   "group": "7582ed4fded1750d96c3ae30",
+   "type": "JsonWebTokenError",
+   "message": "invalid token"
+  },
+  {
+   "group": "42b55731fff2ddb502f8f739",
+   "type": "Error",
+   "message": "Un[Filtered] expired"
+  }
+ ],
+ "patched": [
+  {
+   "group": "030176b0c261a7ec8bd9a680",
+   "type": "OAuth2::Error",
+   "message": "invalid_client: Client authentication failed (OAuth2::Error) {\"error\":\"invalid_client\",\"error_description\":\"Client authentication failed\"}"
+  },
+  {
+   "group": "6add3b05ebbc8e682d74e2d3",
+   "type": "DivisionByZeroError",
+   "message": "Division by zero"
+  },
+  {
+   "group": "9ef1c03ec3d7e94f62030bc9",
+   "type": "ValueError",
+   "message": "One time code did not match"
+  },
+  {
+   "group": "607c2b7512bcfa3a7c6b0f74",
+   "type": "Unauthorized",
+   "message": "401 Unauthorized: The server could not verify that you are authorized to access the URL requested. You either supplied the wrong credentials (e.g. a bad password), or your browser doesn't understand how to supply the credentials required."
+  },
+  {
+   "group": "7582ed4fded1750d96c3ae30",
+   "type": "JsonWebTokenError",
+   "message": "invalid token"
+  },
+  {
+   "group": "42b55731fff2ddb502f8f739",
+   "type": "Error",
+   "message": "Unauthorized: session expired"
+  }
+ ]
+}

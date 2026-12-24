@@ -1,0 +1,450 @@
+{
+ "changed": {},
+ "event": {
+  "level": "error",
+  "type": "error",
+  "transaction": "GET /me",
+  "logger": "",
+  "modules": {
+   "@sentry/node": "11.29.0",
+   "accepts": "2.0.0",
+   "body-parser": "2.4.0",
+   "bytes": "3.1.2",
+   "call-bind-apply-helpers": "1.0.2",
+   "call-bound": "1.0.4",
+   "content-disposition": "2.0.1",
+   "content-type": "2.1.0",
+   "cookie": "0.7.2",
+   "cookie-signature": "1.2.2",
+   "debug": "4.4.3",
+   "depd": "2.0.0",
+   "dunder-proto": "1.0.1",
+   "ecdsa-sig-formatter": "1.0.11",
+   "ee-first": "1.1.1",
+   "encodeurl": "2.0.3",
+   "es-define-property": "1.0.1",
+   "es-errors": "1.3.0",
+   "es-object-atoms": "1.1.2",
+   "escape-html": "1.0.3",
+   "etag": "1.8.1",
+   "express": "5.3.0",
+   "finalhandler": "2.1.1",
+   "forwarded": "0.2.0",
+   "fresh": "2.0.0",
+   "function-bind": "1.1.2",
+   "get-intrinsic": "1.3.0",
+   "get-proto": "1.0.1",
+   "google-auth-library": "11.4.1",
+   "gopd": "1.2.0",
+   "has-symbols": "1.1.0",
+   "hasown": "2.0.4",
+   "http-errors": "2.0.1",
+   "iconv-lite": "0.7.3",
+   "inherits": "2.0.4",
+   "ipaddr.js": "1.9.1",
+   "is-promise": "4.0.0",
+   "jsonwebtoken": "9.0.3",
+   "jwa": "2.0.2",
+   "jws": "4.0.1",
+   "lodash.includes": "4.3.0",
+   "lodash.isboolean": "3.0.3",
+   "lodash.isinteger": "4.0.4",
+   "lodash.isnumber": "3.0.3",
+   "lodash.isplainobject": "4.0.6",
+   "lodash.isstring": "4.0.1",
+   "lodash.once": "4.1.1",
+   "math-intrinsics": "1.1.0",
+   "media-typer": "1.1.1",
+   "merge-descriptors": "2.0.0",
+   "mime-db": "1.54.0",
+   "mime-types": "3.0.2",
+   "ms": "2.1.3",
+   "negotiator": "1.1.0",
+   "object-inspect": "1.14.0",
+   "on-finished": "2.4.2",
+   "once": "1.4.0",
+   "parseurl": "1.3.3",
+   "path-to-regexp": "8.4.2",
+   "proxy-addr": "2.0.8",
+   "qs": "6.17.2",
+   "range-parser": "1.3.0",
+   "raw-body": "3.0.2",
+   "router": "2.3.0",
+   "safe-buffer": "5.2.1",
+   "safer-buffer": "2.1.2",
+   "semver": "7.8.6",
+   "send": "1.2.1",
+   "serve-static": "2.2.1",
+   "setprototypeof": "1.2.0",
+   "side-channel": "1.1.1",
+   "side-channel-list": "1.0.1",
+   "side-channel-map": "1.0.1",
+   "side-channel-weakmap": "1.0.2",
+   "statuses": "2.0.2",
+   "toidentifier": "1.0.1",
+   "type-is": "2.1.0",
+   "unpipe": "1.0.0",
+   "vary": "1.1.2",
+   "wrappy": "1.0.2"
+  },
+  "platform": "node",
+  "release": "web@5.1.0",
+  "environment": "production",
+  "user": {
+   "ip_address": "::ffff:127.0.0.1"
+  },
+  "request": {
+   "url": "http://127.0.0.1:64328/me",
+   "method": "GET",
+   "headers": {
+    "Accept": "*/*",
+    "Accept-Encoding": "gzip, deflate",
+    "Accept-Language": "*",
+    "Baggage": "sentry-environment=production,sentry-release=web%405.1.0,sentry-public_key=k,sentry-trace_id=bf72114c056e4c18ae1f131cc266b980",
+    "Connection": "keep-alive",
+    "Host": "127.0.0.1:64328",
+    "Sec-Fetch-Mode": "cors",
+    "Sentry-Trace": "bf72114c056e4c18ae1f131cc266b980-897b638c82fa74f3",
+    "User-Agent": "node"
+   }
+  },
+  "contexts": {
+   "app": {
+    "app_start_time": "2026-12-24T03:00:04.104Z",
+    "app_memory": 144998400,
+    "free_memory": 10473193472,
+    "type": "app"
+   },
+   "cloud_resource": {
+    "type": "cloud_resource"
+   },
+   "culture": {
+    "locale": "en-US",
+    "timezone": "America/Toronto",
+    "type": "culture"
+   },
+   "os": {
+    "os": "macOS 27.3.1",
+    "name": "macOS",
+    "version": "27.3.1",
+    "build": "26C91",
+    "kernel_version": "27.3.0",
+    "type": "os"
+   },
+   "runtime": {
+    "runtime": "node v26.15.1",
+    "name": "node",
+    "version": "v26.15.1",
+    "type": "runtime"
+   },
+   "trace": {
+    "trace_id": "bf72114c056e4c18ae1f131cc266b980",
+    "span_id": "9cfd6778ce4598f6",
+    "parent_span_id": "897b638c82fa74f3",
+    "status": "unknown",
+    "type": "trace"
+   }
+  },
+  "breadcrumbs": {
+   "values": [
+    {
+     "timestamp": 1798081204.358,
+     "type": "http",
+     "category": "http",
+     "level": "error",
+     "data": {
+      "http.request.method": "POST",
+      "status_code": 500,
+      "url": "http://127.0.0.1:64328/session"
+     }
+    }
+   ]
+  },
+  "exception": {
+   "values": [
+    {
+     "type": "Error",
+     "value": "Unauthorized: session expired",
+     "stacktrace": {
+      "frames": [
+       {
+        "function": "Layer.__apm$wrapped",
+        "module": "router.lib:layer",
+        "filename": "/srv/sdk/node/node_modules/router/lib/layer.js",
+        "abs_path": "/srv/sdk/node/node_modules/router/lib/layer.js",
+        "lineno": 110,
+        "colno": 37,
+        "pre_context": [
+         " */",
+         "",
+         "Layer.prototype.handleError = function handleError (error, req, res, next) {",
+         "  const fn = this.handle",
+         ""
+        ],
+        "context_line": "  if (fn.length !== 4) {",
+        "post_context": [
+         "    // not a standard error handler",
+         "    return next(error)",
+         "  }",
+         "",
+         "  if (!shouldTrace(requestChannel)) {"
+        ],
+        "in_app": false
+       },
+       {
+        "function": "handle",
+        "module": "router:index",
+        "filename": "/srv/sdk/node/node_modules/router/index.js",
+        "abs_path": "/srv/sdk/node/node_modules/router/index.js",
+        "lineno": 264,
+        "colno": 15,
+        "pre_context": [
+         "      if (!match) {",
+         "        continue",
+         "      }",
+         "",
+         "      if (!route) {"
+        ],
+        "context_line": "        // process non-route handlers normally",
+        "post_context": [
+         "        continue",
+         "      }",
+         "",
+         "      if (layerError) {",
+         "        // routes do not match with a pending error"
+        ],
+        "in_app": false
+       },
+       {
+        "function": "Route.dispatch",
+        "module": "router.lib:route",
+        "filename": "/srv/sdk/node/node_modules/router/lib/route.js",
+        "abs_path": "/srv/sdk/node/node_modules/router/lib/route.js",
+        "lineno": 123,
+        "colno": 3,
+        "pre_context": [
+         "    method = 'get'",
+         "  }",
+         "",
+         "  req.route = this",
+         ""
+        ],
+        "context_line": "  next()",
+        "post_context": [
+         "",
+         "  function next (err) {",
+         "    // signal to exit route",
+         "    if (err && err === 'route') {",
+         "      return done()"
+        ],
+        "in_app": false
+       },
+       {
+        "function": "next",
+        "module": "router.lib:route",
+        "filename": "/srv/sdk/node/node_modules/router/lib/route.js",
+        "abs_path": "/srv/sdk/node/node_modules/router/lib/route.js",
+        "lineno": 163,
+        "colno": 13,
+        "pre_context": [
+         "    }",
+         "",
+         "    if (err) {",
+         "      layer.handleError(err, req, res, next)",
+         "    } else {"
+        ],
+        "context_line": "      layer.handleRequest(req, res, next)",
+        "post_context": [
+         "    }",
+         "",
+         "    sync = 0",
+         "  }",
+         "}"
+        ],
+        "in_app": false
+       },
+       {
+        "function": "Layer.handleRequest",
+        "module": "router.lib:layer",
+        "filename": "/srv/sdk/node/node_modules/router/lib/layer.js",
+        "abs_path": "/srv/sdk/node/node_modules/router/lib/layer.js",
+        "lineno": 156,
+        "colno": 33,
+        "pre_context": [
+         " * @api private",
+         " */",
+         "",
+         "Layer.prototype.handleRequest = function handleRequest (req, res, next) {",
+         "  const fn = this.handle"
+        ],
+        "context_line": "",
+        "post_context": [
+         "  if (fn.length > 3) {",
+         "    // not a standard request handler",
+         "    return next()",
+         "  }",
+         ""
+        ],
+        "in_app": false
+       },
+       {
+        "function": "Channel.runStores",
+        "module": "node:diagnostics_channel",
+        "filename": "node:diagnostics_channel",
+        "abs_path": "node:diagnostics_channel",
+        "lineno": 235,
+        "colno": 14,
+        "in_app": false
+       },
+       {
+        "module": "router.lib:layer",
+        "filename": "/srv/sdk/node/node_modules/router/lib/layer.js",
+        "abs_path": "/srv/sdk/node/node_modules/router/lib/layer.js",
+        "lineno": 158,
+        "colno": 14,
+        "pre_context": [
+         "",
+         "Layer.prototype.handleRequest = function handleRequest (req, res, next) {",
+         "  const fn = this.handle",
+         "",
+         "  if (fn.length > 3) {"
+        ],
+        "context_line": "    // not a standard request handler",
+        "post_context": [
+         "    return next()",
+         "  }",
+         "",
+         "  // Skip tracing for route dispatch wrappers (this.route is only set on the",
+         "  // internal layer that calls route.dispatch); the user handlers inside the"
+        ],
+        "in_app": false
+       },
+       {
+        "function": "__apm$traced",
+        "module": "router.lib:layer",
+        "filename": "/srv/sdk/node/node_modules/router/lib/layer.js",
+        "abs_path": "/srv/sdk/node/node_modules/router/lib/layer.js",
+        "lineno": 131,
+        "colno": 26,
+        "pre_context": [
+         "    } catch (err) {",
+         "      next(err)",
+         "    }",
+         "    return",
+         "  }"
+        ],
+        "context_line": "",
+        "post_context": [
+         "  invokeWithTrace(function (wrappedNext) {",
+         "    return fn(error, req, res, wrappedNext)",
+         "  }, {",
+         "    req,",
+         "    res,"
+        ],
+        "in_app": false
+       },
+       {
+        "function": "Layer.__apm$wrapped",
+        "module": "router.lib:layer",
+        "filename": "/srv/sdk/node/node_modules/router/lib/layer.js",
+        "abs_path": "/srv/sdk/node/node_modules/router/lib/layer.js",
+        "lineno": 110,
+        "colno": 37,
+        "pre_context": [
+         " */",
+         "",
+         "Layer.prototype.handleError = function handleError (error, req, res, next) {",
+         "  const fn = this.handle",
+         ""
+        ],
+        "context_line": "  if (fn.length !== 4) {",
+        "post_context": [
+         "    // not a standard error handler",
+         "    return next(error)",
+         "  }",
+         "",
+         "  if (!shouldTrace(requestChannel)) {"
+        ],
+        "in_app": false
+       },
+       {
+        "module": "app",
+        "filename": "/srv/sdk/node/app.mjs",
+        "abs_path": "/srv/sdk/node/app.mjs",
+        "lineno": 7,
+        "colno": 38,
+        "pre_context": [
+         "import * as Sentry from \"@sentry/node\";",
+         "Sentry.init({ dsn: process.env.DSN, environment: \"production\", release: \"web@5.1.0\", sendDefaultPii: true, includeLocalVariables: true });",
+         "const { default: express } = await import(\"express\"); const { default: jwt } = await import(\"jsonwebtoken\");",
+         "const app = express(); app.use(express.json());",
+         "app.post(\"/session\", (req, res) => { Sentry.setTag(\"author\", \"jane\"); Sentry.setTag(\"token_type\", \"bearer\"); const claims = jwt.verify(req.b {snip}"
+        ],
+        "context_line": "app.get(\"/me\", (req, res) => { throw new Error(\"Unauthorized: session expired\"); });",
+        "post_context": [
+         "Sentry.setupExpressErrorHandler(app); app.use((e, q, r, n) => r.status(500).end());",
+         "const s = app.listen(0, async () => { const u = `http://127.0.0.1:${s.address().port}`;",
+         "  console.log((await fetch(u + \"/session\", { method: \"POST\", headers: { \"content-type\": \"application/json\", cookie: \"session_id=sess_9f2\" }, {snip}",
+         "  await Sentry.flush(3000); s.close(); process.exit(0); });"
+        ],
+        "in_app": true,
+        "vars": {
+         "req": "<IncomingMessage>",
+         "res": "<ServerResponse>"
+        }
+       }
+      ]
+     },
+     "mechanism": {
+      "type": "auto.http.express",
+      "handled": false
+     }
+    }
+   ]
+  },
+  "tags": {
+   "server_name": "web-1"
+  },
+  "sdk": {
+   "name": "sentry.javascript.node",
+   "version": "11.29.0",
+   "integrations": [
+    "EventFilters",
+    "FunctionToString",
+    "LinkedErrors",
+    "Dedupe",
+    "RequestData",
+    "NodeSystemError",
+    "ConversationId",
+    "Console",
+    "Http",
+    "NodeFetch",
+    "OnUncaughtException",
+    "OnUnhandledRejection",
+    "ContextLines",
+    "LocalVariablesAsync",
+    "AwsLambdaWeb",
+    "Context",
+    "ChildProcess",
+    "WorkerThreads",
+    "ProcessSession",
+    "Modules",
+    "Express",
+    "Fastify",
+    "Hapi",
+    "Hono",
+    "Koa",
+    "Nitro",
+    "McpServer",
+    "ORPC",
+    "SpanStreaming"
+   ],
+   "packages": [
+    {
+     "name": "npm:@sentry/node",
+     "version": "11.29.0"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,519 @@
+{
+ "event_id": "4d188ce3eff447bb859c69fc8ce53bbb",
+ "level": "error",
+ "timestamp": "2026-12-24T03:00:04Z",
+ "release": "shop@2.4.1",
+ "environment": "production",
+ "server_name": "web-1",
+ "modules": {
+  "anonymous_loader": "0.1.7",
+  "auth-sanitizer": "0.2.7",
+  "base64": "0.3.0",
+  "bigdecimal": "4.1.4",
+  "bundler": "4.1.0",
+  "concurrent-ruby": "1.3.8",
+  "date": "3.5.1",
+  "delegate": "0.6.1",
+  "did_you_mean": "2.0.0",
+  "digest": "3.2.1",
+  "english": "0.8.1",
+  "erb": "6.0.7",
+  "error_highlight": "0.7.2",
+  "etc": "1.4.6",
+  "faraday": "2.17.0",
+  "faraday-net_http": "3.5.0",
+  "fcntl": "1.3.0",
+  "fileutils": "1.8.0",
+  "find": "0.2.0",
+  "forwardable": "1.4.0",
+  "hashie": "6.1.0",
+  "io-console": "0.8.2",
+  "io-nonblock": "0.3.2",
+  "io-wait": "0.4.0",
+  "ipaddr": "1.2.8",
+  "json": "2.18.3",
+  "jwt": "3.5.0",
+  "logger": "1.7.0",
+  "multi_xml": "0.9.1",
+  "net-http": "0.9.1",
+  "net-protocol": "0.2.2",
+  "oauth2": "2.1.0",
+  "open-uri": "0.5.0",
+  "open3": "0.2.1",
+  "openssl": "4.0.2",
+  "optparse": "0.8.1",
+  "pp": "0.6.3",
+  "prettyprint": "0.2.0",
+  "prism": "1.8.2",
+  "psych": "5.3.1",
+  "rack": "3.2.9",
+  "resolv": "0.7.2",
+  "ruby2_keywords": "0.0.5",
+  "securerandom": "0.4.1",
+  "sentry-ruby": "5.28.1",
+  "shellwords": "0.2.2",
+  "singleton": "0.3.0",
+  "snaky_hash": "2.0.11",
+  "stringio": "3.2.0",
+  "strscan": "3.1.6",
+  "syntax_suggest": "2.0.3",
+  "tempfile": "0.3.1",
+  "time": "0.4.2",
+  "timeout": "0.6.0",
+  "tmpdir": "0.3.1",
+  "tsort": "0.2.0",
+  "un": "0.3.0",
+  "uri": "1.1.1",
+  "version_gem": "1.1.19",
+  "weakref": "0.1.4",
+  "yaml": "0.4.0",
+  "zlib": "3.2.3"
+ },
+ "message": "",
+ "user": {
+  "ip_address": null
+ },
+ "tags": {
+  "oauth_provider": "billing",
+  "authenticated": "true",
+  "author": "jane"
+ },
+ "contexts": {
+  "os": {
+   "name": "Darwin",
+   "version": "Darwin Kernel Version 27.3.0: Sat Nov 14 16:57:33 PST 2026; root:xnu-13432.61.2~6/RELEASE_ARM64_T8152",
+   "build": "27.3.0",
+   "kernel_version": "Darwin Kernel Version 27.3.0: Sat Nov 14 16:57:33 PST 2026; root:xnu-13432.61.2~6/RELEASE_ARM64_T8152",
+   "machine": "arm64"
+  },
+  "runtime": {
+   "name": "ruby",
+   "version": "ruby 4.0.10 (2026-11-19 revision a704b7cd95) +PRISM [arm64-darwin27]"
+  },
+  "trace": {
+   "trace_id": "c0f5915578a74da19db11e1631bb0f6e",
+   "span_id": "dc0d6aa54d3d4c88",
+   "parent_span_id": null
+  }
+ },
+ "extra": {},
+ "fingerprint": [],
+ "breadcrumbs": {
+  "values": [
+   {
+    "category": "billing",
+    "data": {},
+    "level": null,
+    "message": "Requesting access token",
+    "timestamp": 1798081204,
+    "type": null
+   }
+  ]
+ },
+ "transaction": "/billing/sync",
+ "transaction_info": {
+  "source": "url"
+ },
+ "platform": "ruby",
+ "sdk": {
+  "name": "sentry.ruby",
+  "version": "5.28.1"
+ },
+ "type": "event",
+ "request": {
+  "data": {
+   "password": "hunter2",
+   "otp": "123456",
+   "plan": "pro"
+  },
+  "cookies": {
+   "session_id": "sess_9f2",
+   "theme": "dark"
+  },
+  "query_string": "",
+  "url": "http://example.org/billing/sync",
+  "method": "POST",
+  "headers": {
+   "Content-Length": "36",
+   "Authorization": "Bearer abcdefgh12345678",
+   "Content-Type": "application/x-www-form-urlencoded",
+   "User-Agent": "Mozilla/5.0"
+  },
+  "env": {
+   "SERVER_NAME": "example.org",
+   "SERVER_PORT": "80"
+  }
+ },
+ "threads": {
+  "values": [
+   {
+    "id": 280,
+    "name": null,
+    "crashed": true,
+    "current": true,
+    "stacktrace": null
+   }
+  ]
+ },
+ "exception": {
+  "values": [
+   {
+    "type": "OAuth2::Error",
+    "value": "invalid_client: Client authentication failed (OAuth2::Error)\n{\"error\":\"invalid_client\",\"error_description\":\"Client authentication failed\"}",
+    "module": "OAuth2",
+    "thread_id": 280,
+    "stacktrace": {
+     "frames": [
+      {
+       "project_root": "/srv/sdk",
+       "strip_backtrace_load_path": true,
+       "abs_path": "app.rb",
+       "function": "<main>",
+       "lineno": 17,
+       "in_app": true,
+       "filename": "app.rb",
+       "pre_context": [
+        "  run ->(env) { Sentry.add_breadcrumb(Sentry::Breadcrumb.new(category: \"billing\", message: \"Requesting access token\")); Sentry.set_tags(oauth_provider: \"billing\", authenticated: \"true\", author: \"jane\"); BillingSync.new(port).token; [200, {}, [\"ok\"]] }\n",
+        "end\n",
+        "begin\n"
+       ],
+       "context_line": "  Rack::MockRequest.new(app).post(\"/billing/sync\", \"HTTP_COOKIE\" => \"session_id=sess_9f2; theme=dark\", \"HTTP_AUTHORIZATION\" => \"Bearer abcdefgh12345678\", \"CONTENT_TYPE\" => \"application/x-www-form-urlencoded\", input: \"password=hunter2&otp=123456&plan=pro\", \"HTTP_USER_AGENT\" => \"Mozilla/5.0\", lint: false)\n",
+       "post_context": [
+        "rescue OAuth2::Error => e then puts \"#{e.class}: #{e.message.inspect}\" end\n",
+        null,
+        null
+       ]
+      },
+      {
+       "project_root": "/srv/sdk",
+       "strip_backtrace_load_path": true,
+       "abs_path": "/srv/sdk/gems/gems/rack-3.2.9/lib/rack/mock_request.rb",
+       "function": "post",
+       "lineno": 51,
+       "in_app": false,
+       "module": "Rack::MockRequest",
+       "filename": "rack/mock_request.rb",
+       "pre_context": [
+        "    # Make a GET request and return a MockResponse. See #request.\n",
+        "    def get(uri, opts = {})     request(GET, uri, opts)     end\n",
+        "    # Make a POST request and return a MockResponse. See #request.\n"
+       ],
+       "context_line": "    def post(uri, opts = {})    request(POST, uri, opts)    end\n",
+       "post_context": [
+        "    # Make a PUT request and return a MockResponse. See #request.\n",
+        "    def put(uri, opts = {})     request(PUT, uri, opts)     end\n",
+        "    # Make a PATCH request and return a MockResponse. See #request.\n"
+       ]
+      },
+      {
+       "project_root": "/srv/sdk",
+       "strip_backtrace_load_path": true,
+       "abs_path": "/srv/sdk/gems/gems/rack-3.2.9/lib/rack/mock_request.rb",
+       "function": "request",
+       "lineno": 76,
+       "in_app": false,
+       "module": "Rack::MockRequest",
+       "filename": "rack/mock_request.rb",
+       "pre_context": [
+        "      end\n",
+        "\n",
+        "      errors = env[RACK_ERRORS]\n"
+       ],
+       "context_line": "      status, headers, body = app.call(env)\n",
+       "post_context": [
+        "      MockResponse.new(status, headers, body, errors)\n",
+        "    ensure\n",
+        "      body.close if body.respond_to?(:close)\n"
+       ]
+      },
+      {
+       "project_root": "/srv/sdk",
+       "strip_backtrace_load_path": true,
+       "abs_path": "/srv/sdk/gems/gems/rack-3.2.9/lib/rack/builder.rb",
+       "function": "call",
+       "lineno": 283,
+       "in_app": false,
+       "module": "Rack::Builder",
+       "filename": "rack/builder.rb",
+       "pre_context": [
+        "    # this rebuilds the Rack application and runs the warmup code (if any)\n",
+        "    # every time it is called, so it should not be used if performance is important.\n",
+        "    def call(env)\n"
+       ],
+       "context_line": "      to_app.call(env)\n",
+       "post_context": [
+        "    end\n",
+        "\n",
+        "    private\n"
+       ]
+      },
+      {
+       "project_root": "/srv/sdk",
+       "strip_backtrace_load_path": true,
+       "abs_path": "/srv/sdk/gems/gems/sentry-ruby-5.28.1/lib/sentry/rack/capture_exceptions.rb",
+       "function": "call",
+       "lineno": 20,
+       "in_app": false,
+       "module": "Sentry::Rack::CaptureExceptions",
+       "filename": "sentry/rack/capture_exceptions.rb",
+       "pre_context": [
+        "        # make sure the current thread has a clean hub\n",
+        "        Sentry.clone_hub_to_current_thread\n",
+        "\n"
+       ],
+       "context_line": "        Sentry.with_scope do |scope|\n",
+       "post_context": [
+        "          Sentry.with_session_tracking do\n",
+        "            scope.clear_breadcrumbs\n",
+        "            scope.set_transaction_name(env[\"PATH_INFO\"], source: :url) if env[\"PATH_INFO\"]\n"
+       ]
+      },
+      {
+       "project_root": "/srv/sdk",
+       "strip_backtrace_load_path": true,
+       "abs_path": "/srv/sdk/gems/gems/sentry-ruby-5.28.1/lib/sentry-ruby.rb",
+       "function": "Sentry.with_scope",
+       "lineno": 411,
+       "in_app": false,
+       "filename": "sentry-ruby.rb",
+       "pre_context": [
+        "    # @return [void]\n",
+        "    def with_scope(&block)\n",
+        "      return yield unless initialized?\n"
+       ],
+       "context_line": "      get_current_hub.with_scope(&block)\n",
+       "post_context": [
+        "    end\n",
+        "\n",
+        "    # Wrap a given block with session tracking.\n"
+       ]
+      },
+      {
+       "project_root": "/srv/sdk",
+       "strip_backtrace_load_path": true,
+       "abs_path": "/srv/sdk/gems/gems/sentry-ruby-5.28.1/lib/sentry/hub.rb",
+       "function": "with_scope",
+       "lineno": 89,
+       "in_app": false,
+       "module": "Sentry::Hub",
+       "filename": "sentry/hub.rb",
+       "pre_context": [
+        "\n",
+        "    def with_scope(&block)\n",
+        "      push_scope\n"
+       ],
+       "context_line": "      yield(current_scope)\n",
+       "post_context": [
+        "    ensure\n",
+        "      pop_scope\n",
+        "    end\n"
+       ]
+      },
+      {
+       "project_root": "/srv/sdk",
+       "strip_backtrace_load_path": true,
+       "abs_path": "/srv/sdk/gems/gems/sentry-ruby-5.28.1/lib/sentry/rack/capture_exceptions.rb",
+       "function": "block in Sentry::Rack::CaptureExceptions#call",
+       "lineno": 21,
+       "in_app": false,
+       "filename": "sentry/rack/capture_exceptions.rb",
+       "pre_context": [
+        "        Sentry.clone_hub_to_current_thread\n",
+        "\n",
+        "        Sentry.with_scope do |scope|\n"
+       ],
+       "context_line": "          Sentry.with_session_tracking do\n",
+       "post_context": [
+        "            scope.clear_breadcrumbs\n",
+        "            scope.set_transaction_name(env[\"PATH_INFO\"], source: :url) if env[\"PATH_INFO\"]\n",
+        "            scope.set_rack_env(env)\n"
+       ]
+      },
+      {
+       "project_root": "/srv/sdk",
+       "strip_backtrace_load_path": true,
+       "abs_path": "/srv/sdk/gems/gems/sentry-ruby-5.28.1/lib/sentry-ruby.rb",
+       "function": "Sentry.with_session_tracking",
+       "lineno": 431,
+       "in_app": false,
+       "filename": "sentry-ruby.rb",
+       "pre_context": [
+        "    # @return [void]\n",
+        "    def with_session_tracking(&block)\n",
+        "      return yield unless initialized?\n"
+       ],
+       "context_line": "      get_current_hub.with_session_tracking(&block)\n",
+       "post_context": [
+        "    end\n",
+        "\n",
+        "    # Takes an exception and reports it to Sentry via the currently active hub.\n"
+       ]
+      },
+      {
+       "project_root": "/srv/sdk",
+       "strip_backtrace_load_path": true,
+       "abs_path": "/srv/sdk/gems/gems/sentry-ruby-5.28.1/lib/sentry/hub.rb",
+       "function": "with_session_tracking",
+       "lineno": 310,
+       "in_app": false,
+       "module": "Sentry::Hub",
+       "filename": "sentry/hub.rb",
+       "pre_context": [
+        "      return yield unless configuration.session_tracking?\n",
+        "\n",
+        "      start_session\n"
+       ],
+       "context_line": "      yield\n",
+       "post_context": [
+        "    ensure\n",
+        "      end_session\n",
+        "    end\n"
+       ]
+      },
+      {
+       "project_root": "/srv/sdk",
+       "strip_backtrace_load_path": true,
+       "abs_path": "/srv/sdk/gems/gems/sentry-ruby-5.28.1/lib/sentry/rack/capture_exceptions.rb",
+       "function": "block (2 levels) in Sentry::Rack::CaptureExceptions#call",
+       "lineno": 30,
+       "in_app": false,
+       "filename": "sentry/rack/capture_exceptions.rb",
+       "pre_context": [
+        "            scope.set_span(transaction) if transaction\n",
+        "\n",
+        "            begin\n"
+       ],
+       "context_line": "              response = @app.call(env)\n",
+       "post_context": [
+        "            rescue Sentry::Error\n",
+        "              finish_transaction(transaction, 500)\n",
+        "              raise # Don't capture Sentry errors\n"
+       ]
+      },
+      {
+       "project_root": "/srv/sdk",
+       "strip_backtrace_load_path": true,
+       "abs_path": "app.rb",
+       "function": "block (2 levels) in <main>",
+       "lineno": 14,
+       "in_app": true,
+       "filename": "app.rb",
+       "pre_context": [
+        "end\n",
+        "app = Rack::Builder.new do\n",
+        "  use Sentry::Rack::CaptureExceptions\n"
+       ],
+       "context_line": "  run ->(env) { Sentry.add_breadcrumb(Sentry::Breadcrumb.new(category: \"billing\", message: \"Requesting access token\")); Sentry.set_tags(oauth_provider: \"billing\", authenticated: \"true\", author: \"jane\"); BillingSync.new(port).token; [200, {}, [\"ok\"]] }\n",
+       "post_context": [
+        "end\n",
+        "begin\n",
+        "  Rack::MockRequest.new(app).post(\"/billing/sync\", \"HTTP_COOKIE\" => \"session_id=sess_9f2; theme=dark\", \"HTTP_AUTHORIZATION\" => \"Bearer abcdefgh12345678\", \"CONTENT_TYPE\" => \"application/x-www-form-urlencoded\", input: \"password=hunter2&otp=123456&plan=pro\", \"HTTP_USER_AGENT\" => \"Mozilla/5.0\", lint: false)\n"
+       ]
+      },
+      {
+       "project_root": "/srv/sdk",
+       "strip_backtrace_load_path": true,
+       "abs_path": "app.rb",
+       "function": "token",
+       "lineno": 10,
+       "in_app": true,
+       "module": "BillingSync",
+       "filename": "app.rb",
+       "pre_context": [
+        "  b = JSON.dump(error: \"invalid_client\", error_description: \"Client authentication failed\"); s.write \"HTTP/1.1 401 Unauthorized\\r\\nContent-Type: application/json\\r\\nContent-Length: #{b.bytesize}\\r\\nConnection: close\\r\\n\\r\\n#{b}\"; s.close } }\n",
+        "class BillingSync\n",
+        "  def initialize(port) = @client = OAuth2::Client.new(\"billing-worker\", \"s3cr3t-value\", site: \"http://127.0.0.1:#{port}\")\n"
+       ],
+       "context_line": "  def token = @client.client_credentials.get_token\n",
+       "post_context": [
+        "end\n",
+        "app = Rack::Builder.new do\n",
+        "  use Sentry::Rack::CaptureExceptions\n"
+       ]
+      },
+      {
+       "project_root": "/srv/sdk",
+       "strip_backtrace_load_path": true,
+       "abs_path": "/srv/sdk/gems/gems/oauth2-2.1.0/lib/oauth2/strategy/client_credentials.rb",
+       "function": "get_token",
+       "lineno": 22,
+       "in_app": false,
+       "module": "OAuth2::Strategy::ClientCredentials",
+       "filename": "oauth2/strategy/client_credentials.rb",
+       "pre_context": [
+        "      # @param [Hash] opts options\n",
+        "      def get_token(params = {}, opts = {})\n",
+        "        params = params.merge(\"grant_type\" => \"client_credentials\")\n"
+       ],
+       "context_line": "        @client.get_token(params, opts)\n",
+       "post_context": [
+        "      end\n",
+        "    end\n",
+        "  end\n"
+       ]
+      },
+      {
+       "project_root": "/srv/sdk",
+       "strip_backtrace_load_path": true,
+       "abs_path": "/srv/sdk/gems/gems/oauth2-2.1.0/lib/oauth2/client.rb",
+       "function": "get_token",
+       "lineno": 217,
+       "in_app": false,
+       "module": "OAuth2::Client",
+       "filename": "oauth2/client.rb",
+       "pre_context": [
+        "      warn(\"OAuth2::Client#get_token argument `extract_access_token` will be removed in oauth2 v3. Refactor to use `access_token_class` on #initialize.\") if extract_access_token\n",
+        "      extract_access_token ||= options[:extract_access_token]\n",
+        "      req_opts = params_to_req_opts(params)\n"
+       ],
+       "context_line": "      response = request(http_method, token_url, req_opts, &block)\n",
+       "post_context": [
+        "\n",
+        "      # In v1.4.x, the deprecated extract_access_token option retrieves the token from the response.\n",
+        "      # We preserve this behavior here, but a custom access_token_class that implements #from_hash\n"
+       ]
+      },
+      {
+       "project_root": "/srv/sdk",
+       "strip_backtrace_load_path": true,
+       "abs_path": "/srv/sdk/gems/gems/oauth2-2.1.0/lib/oauth2/client.rb",
+       "function": "request",
+       "lineno": 179,
+       "in_app": false,
+       "module": "OAuth2::Client",
+       "filename": "oauth2/client.rb",
+       "pre_context": [
+        "      when 400..599\n",
+        "        if req_opts.fetch(:raise_errors, options[:raise_errors])\n",
+        "          error = Error.new(response)\n"
+       ],
+       "context_line": "          raise(error)\n",
+       "post_context": [
+        "        end\n",
+        "\n",
+        "        response\n"
+       ],
+       "vars": {
+        "verb": ":post",
+        "url": "http://127.0.0.1:64339/oauth/token",
+        "req_opts": "{raise_errors: true, token_method: :post, parse: :automatic, snaky: true, snaky_hash_klass: SnakyHash::StringKeyed, body: {\"grant_type\" => \"client_credentials\"}, headers: {\"Content-Type\" => \"application/x-www-form-urlencoded\", \"Authorization\" => \"Basic YmlsbGluZy13b3JrZXI6czNjcjN0LXZhbHVl\"}}",
+        "block": "nil",
+        "response": "#<OAuth2::Response:0x0000000120c41758 @response=#<Faraday::Response:0x0000000120c4a880 @on_complete_callbacks=[], @env=#<Faraday::Env @method=:post @request_body=\"grant_type=client_credentials\" @url=#<URI::HTTP http://127.0.0.1:64339/oauth/token> @request=#<Faraday::RequestOptions (empty)> @request_headers={\"User-Agent\" => \"Faraday v2.17.0\", \"Content-Type\" => \"application/x-www-form-urlencoded\", \"Authorization\" => \"Basic YmlsbGluZy13b3JrZXI6czNjcjN0LXZhbHVl\"} @ssl=#<Faraday::SSLOptions (empty)> @response=#<Faraday::Response:0x0000000120c4a880 ...> @response_headers={\"content-type\" => \"application/json\", \"content-length\" => \"77\", \"connection\" => \"close\"} @status=401 @reason_phrase=\"Unauthorized\" @response_body=\"{\\\"error\\\":\\\"invalid_client\\\",\\\"error_description\\\":\\\"Client authentication failed\\\"}\">>, @options={parse: :automatic, snaky: true, snaky_hash_klass: nil}, @parser=#<Proc:0x00000001209a6598 /srv/sdk/gems/gems/oauth...",
+        "status": "401",
+        "redirect_count": "nil",
+        "location": "nil",
+        "current_location": "nil",
+        "full_location": "nil",
+        "error": "#<OAuth2::Error:\"invalid_client: Client authentication failed\\n{\\\"error\\\":\\\"invalid_client\\\",\\\"error_description\\\":\\\"Client authentication failed\\\"}\">"
+       }
+      }
+     ]
+    },
+    "mechanism": {
+     "type": "rack",
+     "handled": false
+    }
+   }
+  ]
+ }
+}
