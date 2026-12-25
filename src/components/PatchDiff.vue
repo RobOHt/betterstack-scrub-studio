@@ -22,8 +22,8 @@ const tone = (line: string) => (line.startsWith('+') ? 'bg-good-wash text-good' 
       <li>In text, the <code class="font-mono text-[0.9em]">::</code> of a class name no longer counts as a colon between a name and its value.</li>
       <li>The list of installed packages keeps its version numbers.</li>
       <li>
-        Fields named <code class="font-mono text-[0.9em]">otp</code> or <code class="font-mono text-[0.9em]">two_factor</code> are hidden, as they are in Sentry. In text that
-        only happens when a value clearly follows, as in <code class="font-mono text-[0.9em]">otp=123456</code>.
+        A code of 4 to 10 digits under the name <code class="font-mono text-[0.9em]">otp</code> or <code class="font-mono text-[0.9em]">two_factor</code> is hidden. Sentry hides every
+        value under those names.
       </li>
     </ul>
     <div class="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">

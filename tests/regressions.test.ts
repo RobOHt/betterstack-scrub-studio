@@ -29,6 +29,9 @@ describe('messages that were cut', () => {
     'Invalid OTP: code expired',
     'otp-service: connection refused',
     'Your OTP: 3 attempts left',
+    '422 {"message":"The otp field is required.","errors":{"otp":["The otp field is required."]}}',
+    '{"errors":{"otp":"Invalid or expired code"}}',
+    'two_factor=true otp=enabled',
     'AuthenticationError: Incorrect API key provided',
     'AuthorizationException: Access denied',
     'unauthorized: authentication required',
@@ -37,6 +40,11 @@ describe('messages that were cut', () => {
     'AuthService.signIn(email:password:)',
     '-[LoginViewController loginWithUsername:password:]',
   ])('%s', (value) => expect(note(value)).toBe(value))
+})
+
+it('tags and settings about two factor login stay', () => {
+  const event = { tags: { two_factor: 'enabled', otp: 'sms' }, extra: { otp: ['email', 'sms'], errors: { otp: ['The otp field is required.'] } } }
+  expect(patched.run(event)).toMatchObject(event)
 })
 
 describe('package versions', () => {
@@ -52,11 +60,12 @@ describe('package versions', () => {
   it.each([null, [], 'text', 3, {}])('survive an odd list, %j', (value) => expect(modules(value as Json)).toEqual(value))
 })
 
-it('--field still reaches the user agent', () => {
-  const source = execFileSync('python3', ['python/scrub_errors_patched.py', '--field', 'User-Agent'], { input: text('fixtures/default.vrl'), encoding: 'utf8' })
-  const today = execFileSync('python3', ['fixtures/scrub-errors-cc2c08f7474a.py', '--field', 'User-Agent'], { input: text('fixtures/default.vrl'), encoding: 'utf8' })
-  const event = { request: { headers: { 'User-Agent': 'Mozilla/5.0' } } }
-  expect(engine.compile(source).run(event)).toEqual(engine.compile(today).run(event))
+it.each(['User-Agent', 'modules', 'headers'])('--field %s does what it does today', (field) => {
+  const build = (script: string) => engine.compile(execFileSync('python3', [script, '--field', field], { input: text('fixtures/default.vrl'), encoding: 'utf8' }))
+  const event = { request: { headers: { 'User-Agent': 'Mozilla/5.0' } }, modules: { 'acme-auth': '1.2.3' } }
+  const expected = build('fixtures/scrub-errors-cc2c08f7474a.py').run(event) as { modules: Json }
+  if (field !== 'modules') expected.modules = event.modules
+  expect(build('python/scrub_errors_patched.py').run(event)).toEqual(expected)
 })
 
 it('text that is not English costs about what it costs today', () => {

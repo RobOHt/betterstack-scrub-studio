@@ -29,6 +29,7 @@ function words(row: Row, cell: Cell | undefined): { text: string; mono: boolean 
 </script>
 
 <template>
+  <div>
   <div role="table" :aria-label="name" class="border-t border-line text-sm">
     <div role="row" class="hidden gap-4 border-b border-line py-2 text-dim md:grid" :class="sentry ? 'md:grid-cols-[1.5fr_1fr_1.2fr_1fr]' : 'md:grid-cols-[1.5fr_1.2fr_1.2fr]'">
       <span role="columnheader">Field and original value</span>
@@ -60,6 +61,7 @@ function words(row: Row, cell: Cell | undefined): { text: string; mono: boolean 
         >
       </div>
     </div>
+  </div>
     <button v-if="visible.length < rows.length" type="button" class="min-h-11 text-sm underline decoration-dim underline-offset-3" @click="all = true">
       Show {{ rows.length - visible.length }} more
     </button>

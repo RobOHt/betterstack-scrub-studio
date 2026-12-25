@@ -81,8 +81,8 @@ const summary = computed(() => {
         <ResultTable :rows="secrets" sentry name="Values Sentry hides" />
       </template>
       <details v-if="open.length" class="mt-5 text-sm">
-        <summary class="cursor-pointer py-2">The patch leaves {{ summary }} as today's script has them, although Sentry keeps them. A secret can sit in either.</summary>
-        <ResultTable class="mt-2" :rows="open" sentry name="Left as in today's script" />
+        <summary class="cursor-pointer py-2">The patch still changes {{ summary }}, although Sentry keeps them. A secret can sit in any of them.</summary>
+        <ResultTable class="mt-2" :rows="open" sentry name="Still changed, although Sentry keeps them" />
       </details>
     </template>
   </section>

@@ -340,7 +340,7 @@
   "cookies": {
    "session_id": "[Filtered]"
   },
-  "data": "{\"[Filtered],\"[Filtered]}"
+  "data": "{\"[Filtered],\"[Filtered]\"}"
  },
  "user": {
   "ip_address": "::ffff:127.0.0.1"

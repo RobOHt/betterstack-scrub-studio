@@ -1,8 +1,9 @@
 # Scrubbing carried over by scrub-errors.py
 versions = filter(object(.modules) ?? {}) -> |_name, version| { match(string(version) ?? "", r'^[v^~]?\d+(?:\.\d+)+[\w.+-]*$') }
 scrubbed = encode_json(.)
-scrubbed = replace(scrubbed, r'"([^"\\]*(?i:password|secret|passwd|api[-_]?key|auth|credentials|mysql_pwd|private[-_]?key|bearer|csrf|xsrf|sessionid|phpsessid|user_session|mysession|connect\.sid|laravel_session|token)[^"\\]*|(?i:otp|two[-_]factor))":(?:"(?:[^"\\]|\\.)*"|[\[{](?:[^\[\]{}"]|"(?:[^"\\]|\\.)*"|[\[{](?:[^\[\]{}"]|"(?:[^"\\]|\\.)*"|[\[{](?:[^\[\]{}"]|"(?:[^"\\]|\\.)*"|[\[{](?:[^\[\]{}"]|"(?:[^"\\]|\\.)*"|[\[{](?:[^\[\]{}"]|"(?:[^"\\]|\\.)*"|[\[{](?:[^\[\]{}"]|"(?:[^"\\]|\\.)*")*[\]}])*[\]}])*[\]}])*[\]}])*[\]}])*[\]}])', "\"$1\":\"[Filtered]\"")
-scrubbed = replace(scrubbed, r'"([^"\\]*(?i:password|secret|passwd|api[-_]?key|auth|credentials|mysql_pwd|private[-_]?key|bearer|csrf|xsrf|sessionid|phpsessid|user_session|mysession|connect\.sid|laravel_session)[^"\\]*|(?i:otp|two[-_]factor))":(?:-?[0-9][0-9.eE+-]*)', "\"$1\":\"[Filtered]\"")
+scrubbed = replace(scrubbed, r'"([^"\\]*(?i:password|secret|passwd|api[-_]?key|auth|credentials|mysql_pwd|private[-_]?key|bearer|csrf|xsrf|sessionid|phpsessid|user_session|mysession|connect\.sid|laravel_session|token)[^"\\]*)":(?:"(?:[^"\\]|\\.)*"|[\[{](?:[^\[\]{}"]|"(?:[^"\\]|\\.)*"|[\[{](?:[^\[\]{}"]|"(?:[^"\\]|\\.)*"|[\[{](?:[^\[\]{}"]|"(?:[^"\\]|\\.)*"|[\[{](?:[^\[\]{}"]|"(?:[^"\\]|\\.)*"|[\[{](?:[^\[\]{}"]|"(?:[^"\\]|\\.)*"|[\[{](?:[^\[\]{}"]|"(?:[^"\\]|\\.)*")*[\]}])*[\]}])*[\]}])*[\]}])*[\]}])*[\]}])', "\"$1\":\"[Filtered]\"")
+scrubbed = replace(scrubbed, r'"([^"\\]*(?i:password|secret|passwd|api[-_]?key|auth|credentials|mysql_pwd|private[-_]?key|bearer|csrf|xsrf|sessionid|phpsessid|user_session|mysession|connect\.sid|laravel_session)[^"\\]*)":(?:-?[0-9][0-9.eE+-]*)', "\"$1\":\"[Filtered]\"")
+scrubbed = replace(scrubbed, r'"((?i:otp|two[-_]factor))":(?:"(?:\x27|\\")?\d{4,10}(?:\x27|\\")?"|\d{4,10}\b)', "\"$1\":\"[Filtered]\"")
 . = object(parse_json(scrubbed) ?? {"scrubbing_failed": true}) ?? {"scrubbing_failed": true}
 kept_0 = .span.span_id
 kept_1 = .span.parent_span_id
@@ -10,7 +11,7 @@ kept_2 = .contexts.trace.span_id
 kept_3 = .contexts.trace.parent_span_id
 kept_4 = .request.headers."User-Agent"
 kept_5 = .request.headers."user-agent"
-. = redact(., filters: [r'(?i)(?:password|secret|passwd|api[-_]?key|auth(?:enticat(?:ion|or)|ori[sz]ation|encryption)?(?:(?-u:\b)|[0-9a-df-np-z_-]|o[a-qs-z])|credentials|mysql_pwd|private[-_]?key|bearer|csrf|xsrf|sessionid|phpsessid|user_session|mysession|connect\.sid|laravel_session|token)[\w-]*[\\"\x27]*(?:\s*(?:=>|[=:])\s*(?:"(?:[^"\\]|\\.)*"|\\+"[^"]*"|\\*\x27[^\x27]*\x27|\[[^\]]*\]|\{[^}]*\})|\s*:\s+[\\"\x27]*(?:(?:bearer|basic)\s+)?[^\s"\x27,;&}]+|\s*:[\\"\x27]*(?:(?:bearer|basic)\s+)?(?:[^\s"\x27,;&}:)\]]|[)\]][^\s"\x27,;&}])[^\s"\x27,;&}]*|=[\\"\x27]*(?:(?:bearer|basic)\s+)?[^\s"\x27,;&}]+)', r'(?i)(?-u:\b)(?:otp|two[-_]factor)[\\"\x27]*(?:\s*(?:=>|[=:])\s*(?:"(?:[^"\\]|\\.)*"|\\+"[^"]*"|\\*\x27[^\x27]*\x27|\[[^\]]*\]|\{[^}]*\}|\d{4,8}(?-u:\b))|=[\\"\x27]*(?:(?:bearer|basic)\s+)?[^\s"\x27,;&}]+)', r'\b(?:4\d{3}|5[1-5]\d{2}|2[2-7]\d{2}|6(?:011|4[4-9]\d|5\d{2}))(?:[ -]?\d{4}){3}\b|\b3[47]\d{2}[ -]?\d{6}[ -]?\d{5}\b', r'(?i)\bbearer\s+[\w.~+/=-]{8,}', r'\b(?:(?:__)?session|symfony)=[^;\s]+', r'://[^\s:/@]*:[^\s/@]+@', r'\beyJ[\w-]+\.[\w-]+\.[\w-]+', r'-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----', r'\b\d{3}-\d{2}-\d{4}\b', r'\b[A-Z]{2}\d{2}[A-Z0-9]{11,30}\b'], redactor: {"type": "text", "replacement": "[Filtered]"})
+. = redact(., filters: [r'(?i)(?:password|secret|passwd|api[-_]?key|auth(?:enticat(?:ion|or)|ori[sz]ation|encryption)?(?:(?-u:\b)|[0-9a-df-np-z_-]|o[a-qs-z])|credentials|mysql_pwd|private[-_]?key|bearer|csrf|xsrf|sessionid|phpsessid|user_session|mysession|connect\.sid|laravel_session|token)[\w-]*[\\"\x27]*(?:\s*(?:=>|[=:])\s*(?:"(?:[^"\\]|\\.)*"|\\+"[^"]*"|\\*\x27[^\x27]*\x27|\[[^\]]*\]|\{[^}]*\})|\s*:\s+[\\"\x27]*(?:(?:bearer|basic)\s+)?[^\s"\x27,;&}]+|\s*:[\\"\x27]*(?:(?:bearer|basic)\s+)?(?:[^\s"\x27,;&}:)\]]|[)\]][^\s"\x27,;&}])[^\s"\x27,;&}]*|=[\\"\x27]*(?:(?:bearer|basic)\s+)?[^\s"\x27,;&}]+)', r'(?i)(?-u:\b)(?:otp|two[-_]factor)[\\"\x27]*\s*(?:=>|[=:])\s*[\\"\x27]*\d{4,10}(?-u:\b)', r'\b(?:4\d{3}|5[1-5]\d{2}|2[2-7]\d{2}|6(?:011|4[4-9]\d|5\d{2}))(?:[ -]?\d{4}){3}\b|\b3[47]\d{2}[ -]?\d{6}[ -]?\d{5}\b', r'(?i)\bbearer\s+[\w.~+/=-]{8,}', r'\b(?:(?:__)?session|symfony)=[^;\s]+', r'://[^\s:/@]*:[^\s/@]+@', r'\beyJ[\w-]+\.[\w-]+\.[\w-]+', r'-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----', r'\b\d{3}-\d{2}-\d{4}\b', r'\b[A-Z]{2}\d{2}[A-Z0-9]{11,30}\b'], redactor: {"type": "text", "replacement": "[Filtered]"})
 if exists(.request.cookies.session) { .request.cookies.session = "[Filtered]" }
 if exists(.request.cookies.__session) { .request.cookies.__session = "[Filtered]" }
 if exists(.request.cookies.symfony) { .request.cookies.symfony = "[Filtered]" }
@@ -20,7 +21,7 @@ if kept_2 != null { .contexts.trace.span_id = kept_2 }
 if kept_3 != null { .contexts.trace.parent_span_id = kept_3 }
 if kept_4 != null { .request.headers."User-Agent" = kept_4 }
 if kept_5 != null { .request.headers."user-agent" = kept_5 }
-if versions != {} { .modules = merge(object(.modules) ?? {}, versions) }
+if versions != {} { .modules = merge(.modules, versions) ?? .modules }
 # Exceptions grouping
 # -------------------
 

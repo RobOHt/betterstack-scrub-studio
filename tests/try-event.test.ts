@@ -26,7 +26,7 @@ it.each([
 
 it('shows pasted HTML as text', async () => {
   const page = mounted()
-  await page.find('textarea').setValue(JSON.stringify({ extra: { otp: '<img src=x onerror=alert(1)>', '<script>otp</script>': 'x' } }))
+  await page.find('textarea').setValue(JSON.stringify({ extra: { 'my password': '<img src=x onerror=alert(1)>', '<script>password</script>': 'x' } }))
   expect(page.text()).toContain('<img src=x onerror=alert(1)>')
   expect(page.findAll('img, script')).toHaveLength(0)
 })

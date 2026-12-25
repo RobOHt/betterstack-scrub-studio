@@ -15,12 +15,12 @@ The passwords, tokens and headers in these errors come out the same in both. Two
 
 ## The patch
 
-[`python/scrub-errors.diff`](python/scrub-errors.diff) removes four lines and adds thirteen. [`python/scrub_errors_patched.py`](python/scrub_errors_patched.py) is the whole script with the patch, used in the same way with the same options.
+[`python/scrub-errors.diff`](python/scrub-errors.diff) removes three lines and adds fourteen. [`python/scrub_errors_patched.py`](python/scrub_errors_patched.py) is the whole script with the patch, used in the same way with the same options.
 
 - In text, `auth` no longer counts at the start of words such as author, authorized, authenticated and AuthError.
 - In text, the `::` of a class name no longer counts as a colon between a name and its value.
 - The list of installed packages keeps its version numbers.
-- Fields named `otp` or `two_factor` are hidden. In text that only happens when a value clearly follows, as in `otp=123456`.
+- A code of 4 to 10 digits under the name `otp` or `two_factor` is hidden. Sentry hides every value under those names.
 
 ## How it was tested
 
@@ -43,7 +43,7 @@ The passwords, tokens and headers in these errors come out the same in both. Two
 
 I changed the patch after scoring the agent's strings, so for the patched column they are no longer a blind test.
 
-Needs Node 22.18 or newer and Python 3.9 or newer.
+Needs Node 22.18 or newer and Python 3.10 or newer.
 
 ```bash
 npm install
@@ -56,15 +56,17 @@ npm run dev
 
 ## What the patch doesn't fix
 
+- Some ordinary text is still cut. `(using password: YES)` from MySQL becomes `(using [Filtered]`, and a logged `InvalidTokenError: Signature has expired` becomes `Invalid[Filtered] has expired`.
 - Names with a single colon still lose their end, such as the module `jsonwebtoken:verify` in Node and the selector `signInWithEmail:password:completion:` on iOS.
-- A logged line such as `InvalidTokenError: Signature has expired` still loses its start.
-- Two things today's script hides now get through in text. One is a value that starts with a colon right after its name, as in `password::x`. The other is a name such as `authEmail`, where auth is followed by another word with an e.
+- Some names no longer count in text, although today's script hides what follows them. They are words such as author, authority, authorized, authorizer and authenticate, also inside longer names such as `authorized_key`, and names where a word with an e follows auth, such as `authEmail`. A value that starts with a colon right after its name, as in `password::x`, gets through too.
+- `otp_code`, `otp_attempt` and "OTP code: 482913" get through, as they do today and in Sentry.
+- A package version without a dot, such as `^5` or `dev-main`, is still replaced when the package has a name such as google-auth.
 - Sentry leaves tags and source code alone and the script doesn't. That looks like a choice, so I kept it.
 - In request bodies and local variables, Sentry blanks a whole string as soon as it sees a word such as password. The script only cuts out the value, so it hides fewer secrets there and ruins far less text.
 
 ## What earlier versions got wrong
 
-The patch I published on December 23, 2026 let some secrets through that the script hides, such as the one in `Authentication: Basic YWRt`. It also cut messages such as `Invalid OTP: code expired`, and it was up to six times slower on text that isn't English. My own tests missed all three and a separate review found them. [`tests/regressions.test.ts`](tests/regressions.test.ts) covers them now.
+The patch I published on December 23, 2026 let some secrets through that the script hides, such as the one in `Authentication: Basic YWRt`. It also cut messages such as `Invalid OTP: code expired`, and it was up to seven times slower on text with any accented or special character. My own tests missed all three and a separate review found them. [`tests/regressions.test.ts`](tests/regressions.test.ts) covers them now.
 
 The version from December 22 was never compared with Sentry, and these claims in it were wrong.
 

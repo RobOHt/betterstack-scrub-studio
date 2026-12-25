@@ -156,7 +156,7 @@
         "app.testing=False",
         "c=app.test_client()",
         "print(c.post(\"/login\",json={\"email\":\"a@example.com\",\"[Filtered],\"remember\":True},headers={\"Cookie\":\"session_id=sess_9f2; theme=dark\"}).status)",
-        "print(c.post(\"/otp\",json={\"user\":7,\"[Filtered],\"[Filtered],\"max_[Filtered]}).status)",
+        "print(c.post(\"/otp\",json={\"user\":7,\"[Filtered]\",\"[Filtered]\",\"max_[Filtered]}).status)",
         "sentry_sdk.flush()"
        ],
        "vars": {

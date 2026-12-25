@@ -22,7 +22,7 @@ MARK = "# Scrubbing carried over by scrub-errors.py"
 FIELDS = ["password", "secret", "passwd", "api[-_]?key", "auth", "credentials", "mysql_pwd", "private[-_]?key", "bearer",
           "csrf", "xsrf", "sessionid", "phpsessid", "user_session", "mysession", r"connect\.sid", "laravel_session"]
 TOKEN = "token"  # apart, because a number under it is a count, such as an LLM's input tokens
-EXACT = "otp|two[-_]factor"  # only as the whole name, because "footprint" has "otp" in it
+CODES = "otp|two[-_]factor"  # only with 4 to 10 digits, because a tag or a setting can have these names too
 # "auth" in text, but not at the start of author, authorized, authenticated or AuthError
 AUTH = r"auth(?:enticat(?:ion|or)|ori[sz]ation|encryption)?(?:(?-u:\b)|[0-9a-df-np-z_-]|o[a-qs-z])"
 PATTERNS = [
@@ -76,8 +76,10 @@ def build(program, options):
     for index, name in enumerate(options.safe_field):
         lines.append('scrubbed = replace(scrubbed, %s, "\\"__safe_%d\\":")' % (literal('"' + escape(name) + '":'), index))
     for found, values in ((names, value), (numbers, r"-?[0-9][0-9.eE+-]*")):
-        key = r'"([^"\\]*(?i:' + found + r')[^"\\]*|(?i:' + EXACT + r'))":(?:'
+        key = r'"([^"\\]*(?i:' + found + r')[^"\\]*)":(?:'
         lines.append('scrubbed = replace(scrubbed, %s, "\\"$1\\":\\"[Filtered]\\"")' % literal(key + values + ")"))
+    code = r'"((?i:' + CODES + r"""))":(?:"(?:'|\\")?\d{4,10}(?:'|\\")?"|\d{4,10}\b)"""
+    lines.append('scrubbed = replace(scrubbed, %s, "\\"$1\\":\\"[Filtered]\\"")' % literal(code))
     for index, name in enumerate(options.safe_field):
         lines.append('scrubbed = replace(scrubbed, "\\"__safe_%d\\":", "\\"%s\\":")' % (index, name.replace("$", "$$")))
     lines.append('. = object(parse_json(scrubbed) ?? {"scrubbing_failed": true}) ?? {"scrubbing_failed": true}')
@@ -89,14 +91,14 @@ def build(program, options):
     # Without a space after it, a colon can also be the :: in OAuth2::Error or the end of signIn(password:).
     after_colon = r"""[\\"']*(?:(?:bearer|basic)\s+)?(?:[^\s"',;&}:)\]]|[)\]][^\s"',;&}])[^\s"',;&}]*"""
     in_text = r"(?i)(?:" + names.replace("|auth|", "|" + AUTH + "|") + r""")[\w-]*[\\"']*(?:\s*(?:=>|[=:])\s*(?:""" + quoted + r")|\s*:\s+" + plain + r"|\s*:" + after_colon + "|=" + plain + ")"
-    exact = r"(?i)(?-u:\b)(?:" + EXACT + r""")[\\"']*(?:\s*(?:=>|[=:])\s*(?:""" + quoted + r"|\d{4,8}(?-u:\b))|=" + plain + ")"
-    patterns = [in_text, exact] + PATTERNS + (IP_ADDRESSES if options.ip_addresses else []) + options.pattern
+    code_in_text = r"(?i)(?-u:\b)(?:" + CODES + r""")[\\"']*\s*(?:=>|[=:])\s*[\\"']*\d{4,10}(?-u:\b)"""
+    patterns = [in_text, code_in_text] + PATTERNS + (IP_ADDRESSES if options.ip_addresses else []) + options.pattern
     lines.append('. = redact(., filters: [%s], redactor: {"type": "text", "replacement": "[Filtered]"})' % ", ".join(map(literal, patterns)))
     lines += ['if exists(.request.cookies.%s) { .request.cookies.%s = "[Filtered]" }' % (name, name) for name in ("session", "__session", "symfony")]
     lines += ["if kept_%d != null { %s = kept_%d }" % (index, path, index) for index, path in enumerate(KEEP)]
     if options.ip_addresses:
         lines.append("del(.user.ip_address)")
-    lines.append("if versions != {} { .modules = merge(object(.modules) ?? {}, versions) }")
+    lines.append("if versions != {} { .modules = merge(.modules, versions) ?? .modules }")
 
     body = program.strip()
     body = body[:-1].rstrip() if body == "." or body.endswith("\n.") else body

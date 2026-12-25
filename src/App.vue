@@ -112,7 +112,7 @@ onMounted(async () => {
     <p v-if="failed" class="mt-10 text-bad">Better Stack's VRL engine didn't load ({{ failed }}), so the comparisons below stay empty. Reloading the page usually helps.</p>
 
     <RealErrors class="mt-14" :programs="programs" :broken="failed !== ''" />
-    <TryEvent class="mt-16" :programs="programs" />
+    <TryEvent class="mt-16" :programs="programs" :broken="failed !== ''" />
     <PatchDiff class="mt-16" />
 
     <section class="mt-16" aria-labelledby="numbers-title">
@@ -144,15 +144,17 @@ onMounted(async () => {
       <div class="min-w-0">
         <h2>What the patch doesn't fix</h2>
         <ul class="mt-3 list-disc space-y-2 pl-5">
+          <li>Some ordinary text is still cut. <code class="font-mono text-[0.9em] [overflow-wrap:anywhere]">(using password: YES)</code> from MySQL becomes <code class="font-mono text-[0.9em] [overflow-wrap:anywhere]">(using [Filtered]</code>, and a logged <code class="font-mono text-[0.9em] [overflow-wrap:anywhere]">InvalidTokenError: Signature has expired</code> becomes <code class="font-mono text-[0.9em] [overflow-wrap:anywhere]">Invalid[Filtered] has expired</code>.</li>
           <li>Names with a single colon still lose their end, such as the module <code class="font-mono text-[0.9em] [overflow-wrap:anywhere]">jsonwebtoken:verify</code> in Node and the selector <code class="font-mono text-[0.9em] [overflow-wrap:anywhere]">signInWithEmail:password:completion:</code> on iOS.</li>
-          <li>A logged line such as <code class="font-mono text-[0.9em] [overflow-wrap:anywhere]">InvalidTokenError: Signature has expired</code> still loses its start.</li>
-          <li>Two things today's script hides now get through in text. One is a value that starts with a colon right after its name, as in <code class="font-mono text-[0.9em] [overflow-wrap:anywhere]">password::x</code>. The other is a name such as <code class="font-mono text-[0.9em] [overflow-wrap:anywhere]">authEmail</code>, where auth is followed by another word with an e.</li>
+          <li>Some names no longer count in text, although today's script hides what follows them. They are words such as author, authority, authorized, authorizer and authenticate, also inside longer names such as <code class="font-mono text-[0.9em] [overflow-wrap:anywhere]">authorized_key</code>, and names where a word with an e follows auth, such as <code class="font-mono text-[0.9em] [overflow-wrap:anywhere]">authEmail</code>. A value that starts with a colon right after its name, as in <code class="font-mono text-[0.9em] [overflow-wrap:anywhere]">password::x</code>, gets through too.</li>
+          <li><code class="font-mono text-[0.9em] [overflow-wrap:anywhere]">otp_code</code>, <code class="font-mono text-[0.9em] [overflow-wrap:anywhere]">otp_attempt</code> and "OTP code: 482913" get through, as they do today and in Sentry.</li>
+          <li>A package version without a dot, such as <code class="font-mono text-[0.9em] [overflow-wrap:anywhere]">^5</code> or <code class="font-mono text-[0.9em] [overflow-wrap:anywhere]">dev-main</code>, is still replaced when the package has a name such as google-auth.</li>
           <li>Sentry leaves tags and source code alone and the script doesn't. That looks like a choice, so I kept it.</li>
         </ul>
       </div>
       <div class="min-w-0">
         <h2>What earlier versions of this page got wrong</h2>
-        <p class="mt-3">The patch I put here on December 23 let some secrets through that the script hides, such as the one in <code class="font-mono text-[0.9em] [overflow-wrap:anywhere]">Authentication: Basic YWRt</code>, cut messages such as <code class="font-mono text-[0.9em] [overflow-wrap:anywhere]">Invalid OTP: code expired</code>, and was up to six times slower on text that isn't English.</p>
+        <p class="mt-3">The patch I put here on December 23 let some secrets through that the script hides, such as the one in <code class="font-mono text-[0.9em] [overflow-wrap:anywhere]">Authentication: Basic YWRt</code>, cut messages such as <code class="font-mono text-[0.9em] [overflow-wrap:anywhere]">Invalid OTP: code expired</code>, and was up to seven times slower on text with any accented or special character.</p>
         <p class="mt-3">The version from December 22 was never compared with Sentry, and these claims in it were wrong.</p>
         <ul class="mt-2 list-disc space-y-2 pl-5">
           <li>It called <code class="font-mono text-[0.9em] [overflow-wrap:anywhere]">session_id</code> cookies and Stripe keys a miss. Sentry's defaults let both through as well.</li>

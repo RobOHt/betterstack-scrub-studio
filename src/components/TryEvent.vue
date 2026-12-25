@@ -4,7 +4,7 @@ import { compare, type Row } from '../lib/compare.ts'
 import type { Json, Program } from '../lib/engine.ts'
 import ResultTable from './ResultTable.vue'
 
-const props = defineProps<{ programs: { today: Program; patched: Program } | null }>()
+const props = defineProps<{ programs: { today: Program; patched: Program } | null; broken?: boolean }>()
 
 const text = ref(`{
   "exception": {
@@ -26,7 +26,7 @@ const result = computed<{ rows: Row[]; problem: string }>(() => {
     return { rows: [], problem: `This isn't valid JSON yet. ${error instanceof Error ? error.message : ''}` }
   }
   if (!event || typeof event !== 'object' || Array.isArray(event)) return { rows: [], problem: 'An event is a JSON object, with braces around it.' }
-  if (!props.programs) return { rows: [], problem: 'Loading the VRL engine.' }
+  if (!props.programs) return { rows: [], problem: props.broken ? "This needs the VRL engine, which didn't load." : 'Loading the VRL engine.' }
   try {
     return { rows: compare(event, props.programs.today.run(event), props.programs.patched.run(event)), problem: '' }
   } catch (error) {
