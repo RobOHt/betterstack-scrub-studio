@@ -39,7 +39,7 @@ The passwords, tokens and headers in these errors come out the same in both. Two
 - **Real VRL.** The page runs [Better Stack's VRL fork](https://github.com/BetterStackHQ/vrl) compiled to WebAssembly, see [`engine`](engine).
 - **Production.** I sent the same seven errors to three apps in my own Better Stack account, one with no scrubbing, one set up by the guide and one with the patch. The tests check that every value stored from them and every group ID is what the engine on the page gives.
 
-- **The live page.** I went through all seven errors, the box for your own event (invalid JSON, HTML, a Go struct dump and 4,000 fields), the patch and every link in a browser at 1280 and 390 pixels wide, in light and dark mode. Screenshots are in [`docs/uat`](docs/uat).
+- **The live page.** I went through all seven errors, the box for your own event (invalid JSON, HTML, a Go struct dump and 4,000 fields), the patch and every link in a browser at 1280, 390 and 320 pixels wide, in light and dark mode, and checked it in Safari on desktop and iPhone sizes. Screenshots are in [`docs/uat`](docs/uat).
 
 The patch was final before I scored the agent's strings in the table (`data/strings-2.json`), once. An earlier set (`data/strings-1.json`), which I used while changing the patch, gave 56 secrets hidden and 66 harmless strings left alone, against 56 and 59 today. The same model wrote both sets, and 18 of the 160 strings are in both.
 
