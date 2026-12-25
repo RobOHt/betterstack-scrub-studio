@@ -53,7 +53,7 @@ export function label(path: Path): string {
   if (frames > 0) {
     const vars = path.indexOf('vars')
     if (vars > 0) return `Local variable ${path.slice(vars + 1).join('.')}`
-    if (last === 'function') return 'Function in the stack trace'
+    if (last === 'function' || last === 'raw_function') return 'Function in the stack trace'
     if (last === 'module') return 'Module in the stack trace'
     return 'Line of source code'
   }

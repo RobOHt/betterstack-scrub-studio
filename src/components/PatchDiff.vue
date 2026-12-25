@@ -18,10 +18,13 @@ const tone = (line: string) => (line.startsWith('+') ? 'bg-good-wash text-good' 
   <section id="patch" aria-labelledby="patch-title">
     <h2 id="patch-title">The patch</h2>
     <ul class="mt-3 max-w-2xl list-disc space-y-1.5 pl-5">
-      <li>In text, "auth" no longer counts when it is part of a word such as Unauthorized, authenticated or author.</li>
+      <li>In text, "auth" no longer counts at the start of words such as author, authorized, authenticated and AuthError.</li>
       <li>In text, the <code class="font-mono text-[0.9em]">::</code> of a class name no longer counts as a colon between a name and its value.</li>
       <li>The list of installed packages keeps its version numbers.</li>
-      <li><code class="font-mono text-[0.9em]">otp</code> and <code class="font-mono text-[0.9em]">two_factor</code> are hidden, as they are in Sentry.</li>
+      <li>
+        Fields named <code class="font-mono text-[0.9em]">otp</code> or <code class="font-mono text-[0.9em]">two_factor</code> are hidden, as they are in Sentry. In text that
+        only happens when a value clearly follows, as in <code class="font-mono text-[0.9em]">otp=123456</code>.
+      </li>
     </ul>
     <div class="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
       <button type="button" class="min-h-11 rounded-md border border-line px-3 hover:border-dim" @click="copy">{{ copied ? 'Copied' : 'Copy the patch' }}</button>

@@ -5,7 +5,7 @@ import type { Program } from '../lib/engine.ts'
 import { load, samples } from '../samples.ts'
 import ResultTable from './ResultTable.vue'
 
-const props = defineProps<{ programs: { today: Program; patched: Program } | null }>()
+const props = defineProps<{ programs: { today: Program; patched: Program } | null; broken: boolean }>()
 
 const picked = ref(samples[0].id)
 const rows = shallowRef<Row[]>([])
@@ -69,20 +69,20 @@ const summary = computed(() => {
     </div>
 
     <p v-if="failed" class="mt-6 text-bad">The engine stopped with this message. {{ failed }}</p>
-    <p v-else-if="!rows.length" class="mt-6 text-dim">Loading the VRL engine, about 0.7 MB.</p>
+    <p v-else-if="!rows.length && !broken" class="mt-6 text-dim">Loading the VRL engine, about 0.7 MB.</p>
 
-    <template v-else>
+    <template v-else-if="rows.length">
       <template v-if="names.length">
         <h3 class="mt-7 mb-2 font-semibold">Names and messages</h3>
-        <ResultTable :rows="names" sentry />
+        <ResultTable :rows="names" sentry name="Names and messages" />
       </template>
       <template v-if="secrets.length">
         <h3 class="mt-7 mb-2 font-semibold">Values Sentry hides</h3>
-        <ResultTable :rows="secrets" sentry />
+        <ResultTable :rows="secrets" sentry name="Values Sentry hides" />
       </template>
       <details v-if="open.length" class="mt-5 text-sm">
         <summary class="cursor-pointer py-2">The patch leaves {{ summary }} as today's script has them, although Sentry keeps them. A secret can sit in either.</summary>
-        <ResultTable class="mt-2" :rows="open" sentry />
+        <ResultTable class="mt-2" :rows="open" sentry name="Left as in today's script" />
       </details>
     </template>
   </section>

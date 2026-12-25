@@ -44,10 +44,10 @@ const checks = [
   },
   { test: `Harmless strings left alone, out of ${blind.harmless} from the same agent`, sentry: sentry.intact, today: blind.today.intact, patched: blind.patched.intact },
   {
-    test: 'Time per error on an M6 Mac mini, native engine, for the large Laravel error and the small Flask one',
+    test: 'Time on an M6 Mac mini, native engine, for the large Laravel error, and for the same one with Czech comments in the code',
     sentry: 'not run',
-    today: '0.88 and 0.14 ms',
-    patched: '0.89 and 0.14 ms',
+    today: '0.86 and 1.40 ms',
+    patched: '0.95 and 1.55 ms',
   },
 ]
 
@@ -75,7 +75,8 @@ onMounted(async () => {
       </p>
       <p class="mt-3 text-lg">
         The passwords, tokens and headers in them come out the same. The script also rewrites error names and messages, which Sentry leaves alone, and
-        it lets one time codes through. A <a href="#patch">small patch</a> fixes both and lets go of nothing the script hides today.
+        it lets one time codes through. With a <a href="#patch">small patch</a> those names and messages stay whole, the codes are hidden, and so is every one of
+        the {{ number(spellings.today) }} test secrets that today's script hides.
       </p>
     </header>
 
@@ -103,14 +104,14 @@ onMounted(async () => {
         </div>
       </div>
       <figcaption class="mt-3 max-w-2xl text-sm text-dim">
-        Better Stack's own error list for the same seven errors, sent on December 23, 2026 to two apps in my account. The rewrite happens before anything
+        Better Stack's own error list for the same seven errors, sent to two apps in my account on December 23 and 24, 2026. The rewrite happens before anything
         is stored, so the original name can't be brought back later.
       </figcaption>
     </figure>
 
     <p v-if="failed" class="mt-10 text-bad">Better Stack's VRL engine didn't load ({{ failed }}), so the comparisons below stay empty. Reloading the page usually helps.</p>
 
-    <RealErrors class="mt-14" :programs="programs" />
+    <RealErrors class="mt-14" :programs="programs" :broken="failed !== ''" />
     <TryEvent class="mt-16" :programs="programs" />
     <PatchDiff class="mt-16" />
 
@@ -140,21 +141,23 @@ onMounted(async () => {
     </section>
 
     <section class="mt-14 grid gap-10 md:grid-cols-2" aria-label="Limits and corrections">
-      <div>
+      <div class="min-w-0">
         <h2>What the patch doesn't fix</h2>
         <ul class="mt-3 list-disc space-y-2 pl-5">
-          <li>Names with a single colon still lose their end, such as the module <code class="font-mono text-[0.9em]">jsonwebtoken:verify</code> in Node and the selector <code class="font-mono text-[0.9em]">signInWithEmail:password:completion:</code> on iOS.</li>
-          <li>A logged line such as <code class="font-mono text-[0.9em]">InvalidTokenError: Signature has expired</code> still loses its start.</li>
+          <li>Names with a single colon still lose their end, such as the module <code class="font-mono text-[0.9em] [overflow-wrap:anywhere]">jsonwebtoken:verify</code> in Node and the selector <code class="font-mono text-[0.9em] [overflow-wrap:anywhere]">signInWithEmail:password:completion:</code> on iOS.</li>
+          <li>A logged line such as <code class="font-mono text-[0.9em] [overflow-wrap:anywhere]">InvalidTokenError: Signature has expired</code> still loses its start.</li>
+          <li>Two things today's script hides now get through in text. One is a value that starts with a colon right after its name, as in <code class="font-mono text-[0.9em] [overflow-wrap:anywhere]">password::x</code>. The other is a name such as <code class="font-mono text-[0.9em] [overflow-wrap:anywhere]">authEmail</code>, where auth is followed by another word with an e.</li>
           <li>Sentry leaves tags and source code alone and the script doesn't. That looks like a choice, so I kept it.</li>
         </ul>
       </div>
-      <div>
-        <h2>What the first version of this page got wrong</h2>
-        <p class="mt-3">I put a different version here on December 22, and I never compared it with Sentry. These claims were wrong.</p>
+      <div class="min-w-0">
+        <h2>What earlier versions of this page got wrong</h2>
+        <p class="mt-3">The patch I put here on December 23 let some secrets through that the script hides, such as the one in <code class="font-mono text-[0.9em] [overflow-wrap:anywhere]">Authentication: Basic YWRt</code>, cut messages such as <code class="font-mono text-[0.9em] [overflow-wrap:anywhere]">Invalid OTP: code expired</code>, and was up to six times slower on text that isn't English.</p>
+        <p class="mt-3">The version from December 22 was never compared with Sentry, and these claims in it were wrong.</p>
         <ul class="mt-2 list-disc space-y-2 pl-5">
-          <li>It called <code class="font-mono text-[0.9em]">session_id</code> cookies and Stripe keys a miss. Sentry's defaults let both through as well.</li>
-          <li>It called <code class="font-mono text-[0.9em]">author</code> a false alarm everywhere. Sentry hides it in request bodies and local variables too.</li>
-          <li>It said secrets more than six levels deep get through. A <code class="font-mono text-[0.9em]">password</code> field is hidden at any depth.</li>
+          <li>It called <code class="font-mono text-[0.9em] [overflow-wrap:anywhere]">session_id</code> cookies and Stripe keys a miss. Sentry's defaults let both through as well.</li>
+          <li>It called <code class="font-mono text-[0.9em] [overflow-wrap:anywhere]">author</code> a false alarm everywhere. Sentry hides it in request bodies and local variables too.</li>
+          <li>It said secrets more than six levels deep get through. A <code class="font-mono text-[0.9em] [overflow-wrap:anywhere]">password</code> string is hidden at any depth.</li>
           <li>It ran an imitation of VRL that I had written in TypeScript, and its 421 line rewrite was 5 to 11 times slower than the script.</li>
         </ul>
       </div>

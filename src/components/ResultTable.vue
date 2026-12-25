@@ -2,7 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import type { Cell, Row } from '../lib/compare.ts'
 
-const props = defineProps<{ rows: Row[]; sentry: boolean }>()
+const props = defineProps<{ rows: Row[]; sentry: boolean; name: string }>()
 
 const SHORT = 6
 const all = ref(false)
@@ -15,22 +15,21 @@ const columns = () => [
   { key: 'patched' as const, name: 'Patched' },
 ]
 
-function wrong(row: Row, cell: Cell | undefined): boolean {
-  if (!cell) return false
-  if (cell.likeSentry !== undefined) return !cell.likeSentry
-  // Without Sentry's result, only a rewritten name counts as wrong.
-  return row.group === 'names' && cell.changed
+/** Red and green compare with Sentry, so without Sentry's result there is neither. */
+function tone(cell: Cell | undefined): 'bad' | 'good' | '' {
+  if (!cell || cell.likeSentry === undefined) return ''
+  return !cell.likeSentry ? 'bad' : cell.changed ? 'good' : ''
 }
 
 function words(row: Row, cell: Cell | undefined): { text: string; mono: boolean } {
   if (!cell) return { text: 'not recorded', mono: false }
-  if (!cell.changed) return row.group === 'secrets' ? { text: row.original, mono: true } : { text: 'kept', mono: false }
+  if (!cell.changed) return row.group === 'secrets' && props.sentry ? { text: row.original, mono: true } : { text: 'kept', mono: false }
   return cell.text === null ? { text: 'removed', mono: false } : { text: cell.text, mono: true }
 }
 </script>
 
 <template>
-  <div role="table" class="border-t border-line text-sm">
+  <div role="table" :aria-label="name" class="border-t border-line text-sm">
     <div role="row" class="hidden gap-4 border-b border-line py-2 text-dim md:grid" :class="sentry ? 'md:grid-cols-[1.5fr_1fr_1.2fr_1fr]' : 'md:grid-cols-[1.5fr_1.2fr_1.2fr]'">
       <span role="columnheader">Field and original value</span>
       <span v-for="column in columns()" :key="column.key" role="columnheader">{{ column.name }}</span>
@@ -53,8 +52,11 @@ function words(row: Row, cell: Cell | undefined): { text: string; mono: boolean 
         <span class="w-16 shrink-0 text-dim md:hidden">{{ column.name }}</span>
         <span
           class="line-clamp-3 w-fit max-w-full min-w-0 break-words"
-          :class="[words(row, row[column.key]).mono ? 'font-mono text-[13px]' : '', wrong(row, row[column.key]) ? 'rounded-sm bg-bad-wash px-1 text-bad' : words(row, row[column.key]).mono ? 'rounded-sm bg-good-wash px-1 text-good' : 'text-dim']"
-          >{{ words(row, row[column.key]).text }}</span
+          :class="[
+            words(row, row[column.key]).mono ? 'font-mono text-[13px]' : '',
+            tone(row[column.key]) === 'bad' ? 'rounded-sm bg-bad-wash px-1 text-bad' : tone(row[column.key]) === 'good' || (column.key === 'sentry' && row.sentry?.changed) ? 'rounded-sm bg-good-wash px-1 text-good' : words(row, row[column.key]).mono ? 'rounded-sm bg-wash px-1' : 'text-dim',
+          ]"
+          >{{ words(row, row[column.key]).text }}<span v-if="tone(row[column.key]) === 'bad'" class="sr-only"> (Sentry chose differently)</span></span
         >
       </div>
     </div>

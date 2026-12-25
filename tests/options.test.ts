@@ -41,6 +41,10 @@ describe('odd events', () => {
     const { _pattern, ...rest } = program.run(event) as { [key: string]: Json }
     expect(rest).toEqual(event)
   })
+  it('keeps words that only contain otp', () => {
+    const event = { extra: { footprint: 3, hotpath: 'a.rb', note: 'footprint: 3, hotpath=a.rb' }, tags: { spotprice: '12' } }
+    expect(program.run(event)).toMatchObject(event)
+  })
   it('hides fields at any depth', () => {
     const deep = JSON.parse('{"extra":' + '{"a":'.repeat(12) + '{"password":"x"}' + '}'.repeat(12) + '}')
     expect(JSON.stringify(program.run(deep))).toContain('"password":"[Filtered]"')

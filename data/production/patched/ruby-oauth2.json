@@ -516,7 +516,7 @@
        "vars": {
         "verb": ":post",
         "url": "http://127.0.0.1:64339/oauth/token",
-        "req_opts": "{raise_errors: true, token_method: :post, parse: :automatic, snaky: true, snaky_hash_klass: SnakyHash::StringKeyed, body: {\"grant_type\" => \"client_credentials\"}, headers: {\"Content-Type\" => \"application/x-www-form-urlencoded\", \"[Filtered]}}",
+        "req_opts": "{raise_errors: true, [Filtered], parse: :automatic, snaky: true, snaky_hash_klass: SnakyHash::StringKeyed, body: {\"grant_type\" => \"client_credentials\"}, headers: {\"Content-Type\" => \"application/x-www-form-urlencoded\", \"[Filtered]}}",
         "block": "nil",
         "response": "#<OAuth2::Response:0x0000000120c41758 @response=#<Faraday::Response:0x0000000120c4a880 @on_complete_callbacks=[], @env=#<Faraday::Env @method=:post @request_body=\"grant_type=client_credentials\" @url=#<URI::HTTP http://127.0.0.1:64339/oauth/token> @request=#<Faraday::RequestOptions (empty)> @request_headers={\"User-Agent\" => \"Faraday v2.17.0\", \"Content-Type\" => \"application/x-www-form-urlencoded\", \"[Filtered]} @ssl=#<Faraday::SSLOptions (empty)> @response=#<Faraday::Response:0x0000000120c4a880 ...> @response_headers={\"content-type\" => \"application/json\", \"content-length\" => \"77\", \"connection\" => \"close\"} @status=401 @reason_phrase=\"Unauthorized\" @response_body=\"{\\\"error\\\":\\\"invalid_client\\\",\\\"error_description\\\":\\\"Client authentication failed\\\"}\">>, @options={parse: :automatic, snaky: true, snaky_hash_klass: nil}, @parser=#<Proc:0x00000001209a6598 /srv/sdk/gems/gems/oauth...",
         "status": "401",

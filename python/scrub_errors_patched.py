@@ -23,6 +23,8 @@ FIELDS = ["password", "secret", "passwd", "api[-_]?key", "auth", "credentials", 
           "csrf", "xsrf", "sessionid", "phpsessid", "user_session", "mysession", r"connect\.sid", "laravel_session"]
 TOKEN = "token"  # apart, because a number under it is a count, such as an LLM's input tokens
 EXACT = "otp|two[-_]factor"  # only as the whole name, because "footprint" has "otp" in it
+# "auth" in text, but not at the start of author, authorized, authenticated or AuthError
+AUTH = r"auth(?:enticat(?:ion|or)|ori[sz]ation|encryption)?(?:(?-u:\b)|[0-9a-df-np-z_-]|o[a-qs-z])"
 PATTERNS = [
     r"\b(?:4\d{3}|5[1-5]\d{2}|2[2-7]\d{2}|6(?:011|4[4-9]\d|5\d{2}))(?:[ -]?\d{4}){3}\b|\b3[47]\d{2}[ -]?\d{6}[ -]?\d{5}\b",  # card numbers
     r"(?i)\bbearer\s+[\w.~+/=-]{8,}",
@@ -39,9 +41,9 @@ IP_ADDRESSES = [
     r"\b(?:\d{1,3}\.){3}\d{1,3}\b",
     r"(?i)\b(?:%s:){7}%s\b|\b%s:(?:%s:){0,6}:(?:%s(?::%s){0,6}\b)?|::%s(?::%s){0,6}\b" % (HEX, HEX, DIGIT_HEX, HEX, HEX, HEX, DIGIT_HEX, HEX),
 ]
-# Values the patterns can mistake for a card number or an IP address, and package versions, such as google-auth's.
+# Values the patterns can mistake for a card number or an IP address.
 KEEP = [".span.span_id", ".span.parent_span_id", ".contexts.trace.span_id", ".contexts.trace.parent_span_id",
-        '.request.headers."User-Agent"', '.request.headers."user-agent"', ".modules"]
+        '.request.headers."User-Agent"', '.request.headers."user-agent"']
 STRING = r'"(?:[^"\\]|\\.)*"'
 
 
@@ -68,7 +70,9 @@ def build(program, options):
     for _ in range(6):
         value = STRING + r'|[\[{](?:[^\[\]{}"]|' + value + r")*[\]}]"
 
-    lines = [MARK] + ["kept_%d = %s" % item for item in enumerate(KEEP)] + ["scrubbed = encode_json(.)"]
+    # Installed packages keep their versions, because google-auth is a package and not a field.
+    lines = [MARK, r"""versions = filter(object(.modules) ?? {}) -> |_name, version| { match(string(version) ?? "", r'^[v^~]?\d+(?:\.\d+)+[\w.+-]*$') }""",
+             "scrubbed = encode_json(.)"]
     for index, name in enumerate(options.safe_field):
         lines.append('scrubbed = replace(scrubbed, %s, "\\"__safe_%d\\":")' % (literal('"' + escape(name) + '":'), index))
     for found, values in ((names, value), (numbers, r"-?[0-9][0-9.eE+-]*")):
@@ -78,19 +82,21 @@ def build(program, options):
         lines.append('scrubbed = replace(scrubbed, "\\"__safe_%d\\":", "\\"%s\\":")' % (index, name.replace("$", "$$")))
     lines.append('. = object(parse_json(scrubbed) ?? {"scrubbing_failed": true}) ?? {"scrubbing_failed": true}')
 
+    lines += ["kept_%d = %s" % item for item in enumerate(KEEP)]
     # Unquoted, a value needs "name: value" or "name=value", so a source line such as token = params[:token] stays.
     quoted = r""""(?:[^"\\]|\\.)*"|\\+"[^"]*"|\\*'[^']*'|\[[^\]]*\]|\{[^}]*\}"""
     plain = r"""[\\"']*(?:(?:bearer|basic)\s+)?[^\s"',;&}]+"""
-    # In text, "auth" isn't the one in Unauthorized, author or AuthError, and a colon isn't the :: in OAuth2::Error.
-    words = names.replace("|auth|", r"|auth(?:orization|[0-9a-df-np-z_-]|\b)|") + r"|\b(?:" + EXACT + r")\b"
-    after_colon = plain.replace(r"""[^\s"',;&}]+""", r"""[^\s"',;&}:)\]][^\s"',;&}]*""")
-    in_text = r"(?i)(?:" + words + r""")[\w-]*[\\"']*(?:\s*(?:=>|[=:])\s*(?:""" + quoted + r")|\s*:\s*" + after_colon + "|=" + plain + ")"
-    patterns = [in_text] + PATTERNS + (IP_ADDRESSES if options.ip_addresses else []) + options.pattern
+    # Without a space after it, a colon can also be the :: in OAuth2::Error or the end of signIn(password:).
+    after_colon = r"""[\\"']*(?:(?:bearer|basic)\s+)?(?:[^\s"',;&}:)\]]|[)\]][^\s"',;&}])[^\s"',;&}]*"""
+    in_text = r"(?i)(?:" + names.replace("|auth|", "|" + AUTH + "|") + r""")[\w-]*[\\"']*(?:\s*(?:=>|[=:])\s*(?:""" + quoted + r")|\s*:\s+" + plain + r"|\s*:" + after_colon + "|=" + plain + ")"
+    exact = r"(?i)(?-u:\b)(?:" + EXACT + r""")[\\"']*(?:\s*(?:=>|[=:])\s*(?:""" + quoted + r"|\d{4,8}(?-u:\b))|=" + plain + ")"
+    patterns = [in_text, exact] + PATTERNS + (IP_ADDRESSES if options.ip_addresses else []) + options.pattern
     lines.append('. = redact(., filters: [%s], redactor: {"type": "text", "replacement": "[Filtered]"})' % ", ".join(map(literal, patterns)))
     lines += ['if exists(.request.cookies.%s) { .request.cookies.%s = "[Filtered]" }' % (name, name) for name in ("session", "__session", "symfony")]
     lines += ["if kept_%d != null { %s = kept_%d }" % (index, path, index) for index, path in enumerate(KEEP)]
     if options.ip_addresses:
         lines.append("del(.user.ip_address)")
+    lines.append("if versions != {} { .modules = merge(object(.modules) ?? {}, versions) }")
 
     body = program.strip()
     body = body[:-1].rstrip() if body == "." or body.endswith("\n.") else body

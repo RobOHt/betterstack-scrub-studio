@@ -10,8 +10,8 @@ static mut PROGRAMS: Vec<Program> = Vec::new();
 fn functions() -> Vec<Box<dyn Function>> {
     use vrl::stdlib::*;
     vec![
-        Box::new(Array), Box::new(Del), Box::new(EncodeJson), Box::new(Exists), Box::new(ForEach), Box::new(IsArray),
-        Box::new(Join), Box::new(Length), Box::new(MapValues), Box::new(Match), Box::new(Object), Box::new(ParseJson),
+        Box::new(Array), Box::new(Del), Box::new(EncodeJson), Box::new(Exists), Box::new(Filter), Box::new(ForEach), Box::new(IsArray),
+        Box::new(Join), Box::new(Length), Box::new(MapValues), Box::new(Match), Box::new(Merge), Box::new(Object), Box::new(ParseJson),
         Box::new(Redact), Box::new(Replace), Box::new(Sha2), Box::new(Slice), Box::new(String), Box::new(ToString),
     ]
 }

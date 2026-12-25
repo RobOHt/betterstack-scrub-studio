@@ -45,7 +45,8 @@ blind.harmless = cases.length - blind.secrets
 
 // 3. Every secret name in every common spelling, with every common separator. Does the patch lose anything?
 const bases = ['password', 'passwd', 'secret', 'token', 'api_key', 'auth', 'authorization', 'credentials', 'private_key', 'bearer', 'csrf', 'xsrf',
-  'sessionid', 'mysql_pwd', 'auth_key', 'auth_code', 'auth_token', 'secret_access_key']
+  'sessionid', 'mysql_pwd', 'auth_key', 'auth_code', 'auth_token', 'secret_access_key', 'authentication', 'authenticator', 'authorisation',
+  'authentication_string', 'authenticator_code', 'authentication_key', 'auth_header', 'auth_options', 'auth_otp', 'auth_encryption_key']
 const spell = (words) => {
   const pascal = words.map((w) => w[0].toUpperCase() + w.slice(1)).join('')
   return [words.join('_'), words.join('-'), pascal[0].toLowerCase() + pascal.slice(1), pascal, words.join('_').toUpperCase(), words.join('')]
@@ -55,7 +56,7 @@ for (const before of ['', 'user', 'db', 'client', 'x', 'my'])
   for (const base of bases) for (const after of ['', 'confirmation', 'value', 'hash', 'id', '2']) spell([before, ...base.split('_'), after].filter(Boolean)).forEach((n) => spelled.add(n))
 const SECRET = 'hunter7xyz'
 const shapes = [(n) => `${n}=${SECRET}`, (n) => `${n}:${SECRET}`, (n) => `${n}: ${SECRET}`, (n) => `${n} = ${SECRET}`, (n) => `${n} : ${SECRET}`, (n) => `${n}=>${SECRET}`,
-  (n) => `${n}="${SECRET}"`, (n) => `${n}: "${SECRET}"`, (n) => `${n}: '${SECRET}'`, (n) => `"${n}":"${SECRET}"`, (n) => `{Id:7 ${n}:${SECRET} Plan:pro}`, (n) => `?a=1&${n}=${SECRET}&b=2`]
+  (n) => `${n}="${SECRET}"`, (n) => `${n}: "${SECRET}"`, (n) => `${n}: '${SECRET}'`, (n) => `"${n}":"${SECRET}"`, (n) => `{Id:7 ${n}:${SECRET} Plan:pro}`, (n) => `?a=1&${n}=${SECRET}&b=2`, (n) => `${n}: )${SECRET}`, (n) => `${n}:]${SECRET}`]
 const texts = [...spelled].flatMap((n) => shapes.map((shape) => shape(n)))
 const hidden = Object.fromEntries(Object.entries(programs).map(([key, program]) => [key, each(program, texts, ...extra).map((t) => !t.includes(SECRET))]))
 const spellings = {

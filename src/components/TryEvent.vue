@@ -40,7 +40,7 @@ const result = computed<{ rows: Row[]; problem: string }>(() => {
     <h2 id="try-title">Try your own event</h2>
     <p class="mt-2 max-w-2xl">
       Paste any error event or edit this one. It runs in this tab and isn't sent anywhere. Sentry's column is missing here because its scrubber doesn't
-      run in the browser.
+      run in the browser, so nothing is marked right or wrong.
     </p>
     <label for="event" class="sr-only">Error event as JSON</label>
     <textarea
@@ -54,6 +54,6 @@ const result = computed<{ rows: Row[]; problem: string }>(() => {
     ></textarea>
     <p v-if="result.problem" class="mt-4 text-sm" role="status">{{ result.problem }}</p>
     <p v-else-if="!result.rows.length" class="mt-4 text-sm" role="status">Neither version changes anything in this event.</p>
-    <ResultTable v-else class="mt-5" :rows="result.rows" :sentry="false" />
+    <ResultTable v-else class="mt-5" :rows="result.rows" :sentry="false" name="Your event with today's script and with the patch" />
   </section>
 </template>
