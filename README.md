@@ -29,10 +29,10 @@ The passwords, tokens and headers in these errors come out the same in both. Two
 | Method names rewritten, out of 38,482 in a new Laravel 12 app and its packages | 0 | 377 | 0 |
 | Module names rewritten, out of 1,109 loaded with the oauth2, jwt, faraday, rack and sentry-ruby gems | 0 | 28 | 0 |
 | Secrets hidden, out of 83,888 strings that spell 5,992 secret names in every common style | not run | 76,024 | the same 76,024 |
-| Secrets hidden in 80 strings from an AI agent that never saw the rules | 70 | 56 | 56 |
-| Harmless strings left alone, out of 80 from the same agent | 17 | 59 | 66 |
-| Time for the large Laravel error, native engine on an M6 Mac mini | not run | 0.86 ms | 0.95 ms |
-| Time for the same error with Czech comments in the code | not run | 1.40 ms | 1.55 ms |
+| Secrets hidden in 80 strings from an AI agent that never saw the rules | 63 | 56 | 57 |
+| Harmless strings left alone, out of 80 from the same agent | 22 | 59 | 65 |
+| Time for the large Laravel error, native engine on an M6 Mac mini | not run | 0.86 ms | 0.99 ms |
+| Time for the same error with Czech comments in the code | not run | 1.41 ms | 1.58 ms |
 
 - **Events from the real SDKs.** Seven errors from small test apps, captured as `sentry-ruby`, `sentry-sdk`, `@sentry/node` and `sentry-laravel` sent them. Some are raised by libraries (oauth2, Flask, jsonwebtoken) and some by the apps. Only my folder names, host name and device details were replaced, see [`capture/clean.py`](capture/clean.py).
 - **Real Sentry.** [`python/sentry_results.py`](python/sentry_results.py) uses [`sentry-relay`](https://pypi.org/project/sentry-relay/), the scrubber Sentry publishes, with the settings of a new project.
@@ -41,7 +41,7 @@ The passwords, tokens and headers in these errors come out the same in both. Two
 
 - **The live page.** I went through all seven errors, the box for your own event (invalid JSON, HTML, a Go struct dump and 4,000 fields), the patch and every link in a browser at 1280 and 390 pixels wide, in light and dark mode. Screenshots are in [`docs/uat`](docs/uat).
 
-I changed the patch after scoring the agent's strings, so for the patched column they are no longer a blind test.
+The patch was final before I scored the agent's strings in the table (`data/strings-2.json`), once. An earlier set (`data/strings-1.json`), which I used while changing the patch, gave 56 secrets hidden and 66 harmless strings left alone, against 56 and 59 today. The same model wrote both sets, and 18 of the 160 strings are in both.
 
 Needs Node 22.18 or newer and Python 3.10 or newer.
 

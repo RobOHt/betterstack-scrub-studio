@@ -14,7 +14,8 @@ const failed = ref('')
 const base = import.meta.env.BASE_URL
 const number = (value: number) => value.toLocaleString('en-CA')
 
-const { names, blind, spellings } = results
+const { names, spellings } = results
+const { second: agent, first: earlier } = results.agent
 const checks = [
   {
     test: `Method names rewritten, out of ${number(names.laravel12.total)} in a new Laravel 12 app and its packages`,
@@ -37,17 +38,17 @@ const checks = [
     patched: `${number(spellings.patched)}, the same ones`,
   },
   {
-    test: `Secrets hidden in ${blind.secrets} strings from an AI agent that never saw the rules`,
-    sentry: sentry.hidden,
-    today: blind.today.hidden,
-    patched: blind.patched.hidden,
+    test: `Secrets hidden in ${agent.secrets} strings from an AI agent that never saw the rules`,
+    sentry: sentry.second.hidden,
+    today: agent.today.hidden,
+    patched: agent.patched.hidden,
   },
-  { test: `Harmless strings left alone, out of ${blind.harmless} from the same agent`, sentry: sentry.intact, today: blind.today.intact, patched: blind.patched.intact },
+  { test: `Harmless strings left alone, out of ${agent.harmless} from the same agent`, sentry: sentry.second.intact, today: agent.today.intact, patched: agent.patched.intact },
   {
     test: 'Time on an M6 Mac mini, native engine, for the large Laravel error, and for the same one with Czech comments in the code',
     sentry: 'not run',
-    today: '0.86 and 1.40 ms',
-    patched: '0.95 and 1.55 ms',
+    today: '0.86 and 1.41 ms',
+    patched: '0.99 and 1.58 ms',
   },
 ]
 
@@ -134,9 +135,12 @@ onMounted(async () => {
         </div>
       </div>
       <p class="mt-4 max-w-2xl">
-        All seven errors also went through production, and every value Better Stack stored for them is the value this page computes. For the two rows about
-        the agent's strings, Sentry's numbers are for text in extra data, where Sentry blanks the whole string as soon as it sees a word such as password.
-        That hides more secrets than the script does and ruins far more text.
+        All seven errors also went through production, and every value Better Stack stored for them is the value this page computes.
+      </p>
+      <p class="mt-3 max-w-2xl">
+        The patch was final before I scored the agent's strings, once. An earlier set that I used while changing the patch gave {{ earlier.patched.hidden }} secrets
+        hidden and {{ earlier.patched.intact }} harmless strings left alone, against {{ earlier.today.hidden }} and {{ earlier.today.intact }} today. Sentry's numbers are for text in extra data, where it blanks the whole
+        string as soon as it sees a word such as password. That hides more secrets than the script does and ruins far more text.
       </p>
     </section>
 

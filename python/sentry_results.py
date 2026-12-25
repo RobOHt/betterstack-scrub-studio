@@ -1,4 +1,4 @@
-"""Run Sentry's own scrubber on data/events, data/blind.json and data/names, and save the results.
+"""Run Sentry's own scrubber on data/events, data/names and the agent's strings, and save the results.
 
 Uses the sentry-relay package that Sentry publishes, with the default settings of a new project
 (data scrubber on, defaults on, no extra fields), in the order Sentry uses, normalize first and then scrub.
@@ -50,14 +50,15 @@ def as_stored(event):
 
 def strings():
     """How Sentry treats the agent's strings in extra data, and real names where they appear in a stack trace."""
-    cases = json.loads((ROOT / "data" / "blind.json").read_text())
-    _, after = run({"extra": {case["id"]: case["text"] for case in cases}})
-    now = {case["id"]: after["extra"].get(case["id"]) or "" for case in cases}
-    found = {
-        "hidden": sum(case["kind"] == "secret" and case["secret"] not in now[case["id"]] for case in cases),
-        "intact": sum(case["kind"] == "benign" and case["text"] == now[case["id"]] for case in cases),
-        "names": {},
-    }
+    found = {"names": {}}
+    for name, file in (("first", "strings-1.json"), ("second", "strings-2.json")):
+        cases = json.loads((ROOT / "data" / file).read_text())
+        _, after = run({"extra": {case["id"]: case["text"] for case in cases}})
+        now = {case["id"]: after["extra"].get(case["id"]) or "" for case in cases}
+        found[name] = {
+            "hidden": sum(case["kind"] == "secret" and case["secret"] not in now[case["id"]] for case in cases),
+            "intact": sum(case["kind"] == "benign" and case["text"] == now[case["id"]] for case in cases),
+        }
     for name, field in (("laravel12", "function"), ("laravel13", "function"), ("ruby", "module")):
         names = gzip.decompress((ROOT / "data" / "names" / f"{name}.txt.gz").read_bytes()).decode().split("\n")
         names = [n for n in names if n]

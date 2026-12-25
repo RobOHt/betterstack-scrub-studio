@@ -30,18 +30,20 @@ for (const [file, field] of [['laravel12', 'function'], ['laravel13', 'function'
   for (const [key, program] of Object.entries(programs)) names[file][key] = each(program, list, ...frames(field)).filter((t, i) => t !== list[i]).length
 }
 
-// 2. Strings written by someone who hadn't seen the rules.
-const cases = JSON.parse(read('data/blind.json'))
-const blind = {}
-for (const [key, program] of Object.entries(programs)) {
-  const out = each(program, cases.map((c) => c.text), ...extra)
-  blind[key] = {
-    hidden: cases.filter((c, i) => c.kind === 'secret' && !out[i].includes(c.secret)).length,
-    intact: cases.filter((c, i) => c.kind === 'benign' && out[i] === c.text).length,
+// 2. Strings written by an AI agent that hadn't seen the rules. I changed the patch after scoring the first set.
+// The second set was written later and scored once, after the patch was final.
+const agent = {}
+for (const [set, file] of [['first', 'data/strings-1.json'], ['second', 'data/strings-2.json']]) {
+  const cases = JSON.parse(read(file))
+  agent[set] = { secrets: cases.filter((c) => c.kind === 'secret').length, harmless: cases.filter((c) => c.kind === 'benign').length }
+  for (const [key, program] of Object.entries(programs)) {
+    const out = each(program, cases.map((c) => c.text), ...extra)
+    agent[set][key] = {
+      hidden: cases.filter((c, i) => c.kind === 'secret' && !out[i].includes(c.secret)).length,
+      intact: cases.filter((c, i) => c.kind === 'benign' && out[i] === c.text).length,
+    }
   }
 }
-blind.secrets = cases.filter((c) => c.kind === 'secret').length
-blind.harmless = cases.length - blind.secrets
 
 // 3. Every secret name in every common spelling, with every common separator. Does the patch lose anything?
 const bases = ['password', 'passwd', 'secret', 'token', 'api_key', 'auth', 'authorization', 'credentials', 'private_key', 'bearer', 'csrf', 'xsrf',
@@ -67,7 +69,7 @@ const spellings = {
   lost: hidden.today.filter((h, i) => h && !hidden.patched[i]).length,
 }
 
-const results = JSON.stringify({ names, blind, spellings }, null, 1) + '\n'
+const results = JSON.stringify({ names, agent, spellings }, null, 1) + '\n'
 if (process.argv.includes('--check')) {
   if (read('data/results.json').toString() !== results) throw new Error('data/results.json is out of date')
   console.log('data/results.json is up to date')

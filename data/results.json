@@ -16,17 +16,31 @@
    "patched": 0
   }
  },
- "blind": {
-  "today": {
-   "hidden": 56,
-   "intact": 59
+ "agent": {
+  "first": {
+   "secrets": 80,
+   "harmless": 80,
+   "today": {
+    "hidden": 56,
+    "intact": 59
+   },
+   "patched": {
+    "hidden": 56,
+    "intact": 66
+   }
   },
-  "patched": {
-   "hidden": 56,
-   "intact": 66
-  },
-  "secrets": 80,
-  "harmless": 80
+  "second": {
+   "secrets": 80,
+   "harmless": 80,
+   "today": {
+    "hidden": 56,
+    "intact": 59
+   },
+   "patched": {
+    "hidden": 57,
+    "intact": 65
+   }
+  }
  },
  "spellings": {
   "names": 5992,
